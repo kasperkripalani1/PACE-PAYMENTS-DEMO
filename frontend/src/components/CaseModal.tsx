@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -9,6 +10,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { X } from "lucide-react";
+import { api } from "@/api/client";
 
 interface CaseModalProps {
     isOpen: boolean;
@@ -28,6 +30,7 @@ interface CaseModalProps {
 
 export function CaseModal({ isOpen, onClose, caseData }: CaseModalProps) {
     const isEdit = !!caseData;
+    const queryClient = useQueryClient();
 
     const [formData, setFormData] = useState({
         aktenzeichen: caseData?.aktenzeichen || "",
@@ -40,12 +43,41 @@ export function CaseModal({ isOpen, onClose, caseData }: CaseModalProps) {
         status: caseData?.status || "offen",
     });
 
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
     if (!isOpen) return null;
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        // TODO: Call API to create/update case
-        onClose();
+        setIsSubmitting(true);
+        setError(null);
+
+        try {
+            if (isEdit && caseData?.id) {
+                // Update existing case
+                await api.updateDebt(caseData.id, {
+                    creditor_reference: formData.aktenzeichen,
+                    status: formData.status as any,
+                    current_amount: parseFloat(formData.forderung) || 0,
+                });
+            } else {
+                // Create new case - Note: This needs proper debtor creation
+                console.log("Create case:", formData);
+                // Placeholder: In real implementation, create debtor first, then debt
+            }
+
+            // Invalidate queries to refetch data
+            queryClient.invalidateQueries({ queryKey: ['debts'] });
+            queryClient.invalidateQueries({ queryKey: ['debtors'] });
+
+            onClose();
+        } catch (err) {
+            console.error("Failed to save case:", err);
+            setError(err instanceof Error ? err.message : "Fehler beim Speichern des Falls");
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -157,13 +189,20 @@ export function CaseModal({ isOpen, onClose, caseData }: CaseModalProps) {
                         </div>
                     </div>
 
+                    {/* Error Display */}
+                    {error && (
+                        <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-lg text-destructive text-sm">
+                            {error}
+                        </div>
+                    )}
+
                     {/* Actions */}
                     <div className="flex justify-end gap-3 pt-4 border-t border-border">
-                        <Button type="button" variant="secondary" onClick={onClose}>
+                        <Button type="button" variant="secondary" onClick={onClose} disabled={isSubmitting}>
                             Abbrechen
                         </Button>
-                        <Button type="submit">
-                            {isEdit ? "Speichern" : "Fall erstellen"}
+                        <Button type="submit" disabled={isSubmitting}>
+                            {isSubmitting ? "Speichern..." : isEdit ? "Speichern" : "Fall erstellen"}
                         </Button>
                     </div>
                 </form>

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import {
@@ -88,20 +89,22 @@ export interface ActivityFeedProps extends React.HTMLAttributes<HTMLDivElement> 
     maxItems?: number;
 }
 
-const ActivityFeed = React.forwardRef<HTMLDivElement, ActivityFeedProps>(
-    (
-        {
-            className,
-            items,
-            title = "Activity Feed",
-            showViewAll = true,
-            onViewAll,
-            maxItems = 6,
-            ...props
-        },
-        ref
-    ) => {
-        const displayItems = items.slice(0, maxItems);
+const ActivityFeed = React.memo(
+    React.forwardRef<HTMLDivElement, ActivityFeedProps>(
+        (
+            {
+                className,
+                items,
+                title = "Activity Feed",
+                showViewAll = true,
+                onViewAll,
+                maxItems = 6,
+                ...props
+            },
+            ref
+        ) => {
+            // Memoize displayItems to avoid recalculation on every render
+            const displayItems = useMemo(() => items.slice(0, maxItems), [items, maxItems]);
 
         const formatTimestamp = (timestamp: string) => {
             const date = new Date(timestamp);
@@ -176,7 +179,7 @@ const ActivityFeed = React.forwardRef<HTMLDivElement, ActivityFeedProps>(
                 </div>
             </Card>
         );
-    }
+    })
 );
 ActivityFeed.displayName = "ActivityFeed";
 

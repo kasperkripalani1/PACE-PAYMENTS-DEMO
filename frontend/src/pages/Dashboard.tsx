@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useCallback } from "react";
 import {
     Users,
     DollarSign,
@@ -24,22 +25,19 @@ import {
     Cell,
     Legend,
 } from "recharts";
+import { DASHBOARD_CONFIG, formatCurrency, formatDate } from "@/lib/config";
+import { generateCSV, downloadCSV, generateFilenameWithDate } from "@/lib/csvExport";
 
-// Mock data for charts and activity feed
-const revenueData = [
-    { date: "Aug 01", collected: 28000 },
-    { date: "Aug 08", collected: 32000 },
-    { date: "Aug 15", collected: 42000 },
-    { date: "Aug 22", collected: 38000 },
-    { date: "Aug 30", collected: 45000 },
-];
+// TypeScript interface for recharts Legend entry
+interface LegendEntry {
+    payload: {
+        value: number;
+        [key: string]: any;
+    };
+}
 
-const caseStatusData = [
-    { name: "New", value: 40, color: "#3b82f6" },
-    { name: "Dunning", value: 30, color: "#f59e0b" },
-    { name: "Legal", value: 10, color: "#ef4444" },
-    { name: "Success", value: 20, color: "#22c55e" },
-];
+// Import mock data from config
+const { revenueData, caseStatusData } = DASHBOARD_CONFIG;
 
 const mockActivityItems: ActivityItem[] = [
     {
@@ -111,14 +109,7 @@ const assignedAgents = [
     { fallback: "AN", alt: "Anna N" },
 ];
 
-const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-    }).format(amount);
-};
+// formatCurrency moved to lib/config.ts
 
 export function Dashboard() {
     // Fetch real data from APIs
@@ -129,16 +120,16 @@ export function Dashboard() {
         retry: 1,
     });
 
-    // Calculate metrics from API data or use defaults
+    // Calculate metrics from API data or use defaults from config
     const hasApiData = debts && debts.length > 0;
 
     const totalOutstanding = hasApiData
         ? debts.reduce((sum, d) => sum + d.current_amount, 0)
-        : 1240500;
+        : DASHBOARD_CONFIG.defaultMetrics.totalOutstanding;
 
     const totalOriginal = hasApiData
         ? debts.reduce((sum, d) => sum + d.original_amount, 0)
-        : 1824264;
+        : DASHBOARD_CONFIG.defaultMetrics.totalOriginal;
 
     const collectionRate = totalOriginal > 0
         ? Math.round(((totalOriginal - totalOutstanding) / totalOriginal) * 100)
@@ -146,16 +137,16 @@ export function Dashboard() {
 
     const activeCases = hasApiData
         ? debts.filter((d) => !["paid_in_full", "written_off"].includes(d.status)).length
-        : 342;
+        : DASHBOARD_CONFIG.defaultMetrics.activeCases;
 
-    const totalCases = hasApiData ? debts.length : 342;
+    const totalCases = hasApiData ? debts.length : DASHBOARD_CONFIG.defaultMetrics.totalCases;
 
-    // Export Monthly Report handler
-    const handleExportMonthlyReport = () => {
+    // Export Monthly Report handler with useCallback for performance
+    const handleExportMonthlyReport = useCallback(() => {
         // Generate CSV content
         const headers = ["Metric", "Value"];
-        const rows = [
-            ["Report Date", new Date().toLocaleDateString()],
+        const rows: (string | number)[][] = [
+            ["Report Date", formatDate(new Date())],
             ["Collection Rate", `${collectionRate}%`],
             ["Total Outstanding", formatCurrency(totalOutstanding)],
             ["Active Cases", activeCases.toString()],
@@ -171,22 +162,10 @@ export function Dashboard() {
             });
         }
 
-        const csvContent = [
-            headers.join(","),
-            ...rows.map(row => row.join(","))
-        ].join("\n");
-
-        // Download CSV
-        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `monthly_report_${new Date().toISOString().split("T")[0]}.csv`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-    };
+        const csvContent = generateCSV(headers, rows);
+        const filename = generateFilenameWithDate("monthly_report");
+        downloadCSV(csvContent, filename);
+    }, [collectionRate, totalOutstanding, activeCases, totalCases, hasApiData, debts]);
 
     return (
         <div className="space-y-6">
@@ -195,7 +174,7 @@ export function Dashboard() {
                 <KPICard
                     title="Collection Rate"
                     value={`${collectionRate}%`}
-                    trend={{ value: 12, label: "Target: 75% by EOM" }}
+                    trend={{ value: 12, label: DASHBOARD_CONFIG.collectionRateTargetLabel }}
                     icon={Target}
                     variant="default"
                 />
@@ -312,7 +291,7 @@ export function Dashboard() {
                                             layout="vertical"
                                             align="right"
                                             verticalAlign="middle"
-                                            formatter={(value, entry: any) => (
+                                            formatter={(value, entry: LegendEntry) => (
                                                 <span className="text-sm text-foreground">
                                                     {value} <span className="text-muted-foreground">{entry.payload.value}%</span>
                                                 </span>

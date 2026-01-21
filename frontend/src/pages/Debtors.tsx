@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
@@ -24,66 +24,10 @@ import { Search, Plus, Upload, AlertCircle, Clock, CheckCircle, FileSearch } fro
 import { api } from "@/api/client";
 import { BulkImportDialog } from "@/components/BulkImportDialog";
 import { ErrorDisplay } from "@/components/ErrorDisplay";
+import { mockDebtorData } from "@/lib/mockData";
 import type { DebtStatus } from "@/types";
 
-// Fallback mock data for demo/offline use
-const mockDebtorData = [
-    {
-        id: "d1",
-        first_name: "Maximilian",
-        last_name: "Berger",
-        email: "m.berger@email.de",
-        phone: "+49 176 1234567",
-        risk_score: 72,
-        status: "in_progress" as DebtStatus,
-        totalAmount: 5420.50,
-        creditorReference: "Sparkasse München",
-    },
-    {
-        id: "d2",
-        first_name: "Elena",
-        last_name: "Petrova",
-        email: "e.petrova@mail.com",
-        phone: "+49 151 9876543",
-        risk_score: 45,
-        status: "payment_plan_active" as DebtStatus,
-        totalAmount: 3200.00,
-        creditorReference: "Vodafone GmbH",
-    },
-    {
-        id: "d3",
-        first_name: "Thomas",
-        last_name: "Weber",
-        email: "t.weber@web.de",
-        phone: "+49 170 5551234",
-        risk_score: 85,
-        status: "disputed" as DebtStatus,
-        totalAmount: 8750.00,
-        creditorReference: "Deutsche Bank AG",
-    },
-    {
-        id: "d4",
-        first_name: "Anna",
-        last_name: "Schmidt",
-        email: "anna.schmidt@gmail.com",
-        phone: "+49 172 3334455",
-        risk_score: 28,
-        status: "new" as DebtStatus,
-        totalAmount: 1102.00,
-        creditorReference: "1&1 Internet AG",
-    },
-    {
-        id: "d5",
-        first_name: "Michael",
-        last_name: "Hoffmann",
-        email: "m.hoffmann@outlook.de",
-        phone: "+49 160 7778899",
-        risk_score: 55,
-        status: "partially_paid" as DebtStatus,
-        totalAmount: 2890.75,
-        creditorReference: "Sparkasse München",
-    },
-];
+// Mock data moved to lib/mockData.ts for better organization
 
 // Status configuration
 const statusConfig: Record<DebtStatus, { label: string; className: string; icon: React.ReactNode }> = {
@@ -117,47 +61,52 @@ export function Debtors() {
         retry: 1,
     });
 
+    // Transform API data with useMemo for performance
     // Use API data if available, otherwise fall back to mock data
-    let debtorData = mockDebtorData;
+    const debtorData = useMemo(() => {
+        if (apiDebtors && apiDebtors.length > 0) {
+            // Memoize the debt mapping to avoid O(n²) lookups
+            const debtorDebtsMap = (apiDebts || []).reduce((acc, debt) => {
+                if (!acc[debt.debtor_id]) {
+                    acc[debt.debtor_id] = [];
+                }
+                acc[debt.debtor_id]!.push(debt);
+                return acc;
+            }, {} as Record<string, NonNullable<typeof apiDebts>>);
 
-    if (apiDebtors && apiDebtors.length > 0) {
-        const debtorDebtsMap = (apiDebts || []).reduce((acc, debt) => {
-            if (!acc[debt.debtor_id]) {
-                acc[debt.debtor_id] = [];
-            }
-            acc[debt.debtor_id]!.push(debt);
-            return acc;
-        }, {} as Record<string, NonNullable<typeof apiDebts>>);
+            return apiDebtors.map(debtor => {
+                const debtorDebts = debtorDebtsMap[debtor.id] || [];
+                const totalAmount = debtorDebts.reduce((sum, d) => sum + d.current_amount, 0);
+                const primaryDebt = debtorDebts[0];
+                return {
+                    id: debtor.id,
+                    first_name: debtor.first_name,
+                    last_name: debtor.last_name,
+                    email: debtor.email || '',
+                    phone: debtor.phone || '',
+                    risk_score: debtor.risk_score ?? 0,
+                    totalAmount,
+                    status: (primaryDebt?.status || 'new') as DebtStatus,
+                    creditorReference: primaryDebt?.creditor_reference || '-',
+                };
+            });
+        }
+        return mockDebtorData;
+    }, [apiDebtors, apiDebts]);
 
-        debtorData = apiDebtors.map(debtor => {
-            const debtorDebts = debtorDebtsMap[debtor.id] || [];
-            const totalAmount = debtorDebts.reduce((sum, d) => sum + d.current_amount, 0);
-            const primaryDebt = debtorDebts[0];
-            return {
-                id: debtor.id,
-                first_name: debtor.first_name,
-                last_name: debtor.last_name,
-                email: debtor.email || '',
-                phone: debtor.phone || '',
-                risk_score: debtor.risk_score ?? 0,
-                totalAmount,
-                status: (primaryDebt?.status || 'new') as DebtStatus,
-                creditorReference: primaryDebt?.creditor_reference || '-',
-            };
+    // Filter by search and status with useMemo for performance
+    const gefiltert = useMemo(() => {
+        return debtorData.filter((d) => {
+            const matchesSearch =
+                d.first_name.toLowerCase().includes(suchbegriff.toLowerCase()) ||
+                d.last_name.toLowerCase().includes(suchbegriff.toLowerCase()) ||
+                (d.email?.toLowerCase().includes(suchbegriff.toLowerCase()));
+
+            const matchesStatus = statusFilter === "alle" || d.status === statusFilter;
+
+            return matchesSearch && matchesStatus;
         });
-    }
-
-    // Filter by search and status
-    const gefiltert = debtorData.filter((d) => {
-        const matchesSearch =
-            d.first_name.toLowerCase().includes(suchbegriff.toLowerCase()) ||
-            d.last_name.toLowerCase().includes(suchbegriff.toLowerCase()) ||
-            (d.email?.toLowerCase().includes(suchbegriff.toLowerCase()));
-
-        const matchesStatus = statusFilter === "alle" || d.status === statusFilter;
-
-        return matchesSearch && matchesStatus;
-    });
+    }, [debtorData, suchbegriff, statusFilter]);
 
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat('de-DE', {

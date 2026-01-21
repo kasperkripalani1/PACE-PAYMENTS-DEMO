@@ -306,8 +306,8 @@ export function CaseDetail() {
                 <span className="text-foreground font-medium">ID: #{id || caseData.id}</span>
             </div>
 
-            {/* Hero Section */}
-            <div className="flex items-center justify-between">
+            {/* Hero Section - Responsive */}
+            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
                     <Avatar
                         src={caseData.avatar}
@@ -379,10 +379,10 @@ export function CaseDetail() {
                 </div>
             </div>
 
-            {/* Main Content Grid */}
-            <div className="grid gap-6 grid-cols-12">
+            {/* Main Content Grid - Responsive */}
+            <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-12">
                 {/* Left Column - Contact Details & Locations */}
-                <div className="col-span-3 space-y-6">
+                <div className="col-span-1 md:col-span-1 lg:col-span-3 space-y-6">
                     {/* Contact Details */}
                     <Card className="p-5">
                         <div className="flex items-center justify-between mb-4">
@@ -480,12 +480,12 @@ export function CaseDetail() {
                 </div>
 
                 {/* Center Column - Audit Trail */}
-                <div className="col-span-6">
+                <div className="col-span-1 md:col-span-2 lg:col-span-6">
                     <AuditTrail events={auditEvents} />
                 </div>
 
                 {/* Right Column - Invoice & Notes */}
-                <div className="col-span-3 space-y-6">
+                <div className="col-span-1 md:col-span-1 lg:col-span-3 space-y-6">
                     {/* Invoice Preview */}
                     <Card className="p-5">
                         <div className="flex items-center justify-between mb-4">
