@@ -369,7 +369,7 @@ export function Dashboard() {
                         items={mockActivityItems}
                         title="Activity Feed"
                         showViewAll
-                        onViewAll={() => console.log("View all activity")}
+                        onViewAll={() => {/* TODO: Navigate to activity page */}}
                     />
                 </div>
             </div>

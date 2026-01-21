@@ -23,6 +23,7 @@ import {
 import { Search, Plus, Upload, AlertCircle, Clock, CheckCircle, FileSearch } from "lucide-react";
 import { api } from "@/api/client";
 import { BulkImportDialog } from "@/components/BulkImportDialog";
+import { ErrorDisplay } from "@/components/ErrorDisplay";
 import type { DebtStatus } from "@/types";
 
 // Fallback mock data for demo/offline use
@@ -102,14 +103,14 @@ export function Debtors() {
     const [statusFilter, setStatusFilter] = useState<string>("alle");
     const [showImportDialog, setShowImportDialog] = useState(false);
 
-    const { data: apiDebtors, isLoading } = useQuery({
+    const { data: apiDebtors, isLoading, error: debtorsError, refetch: refetchDebtors } = useQuery({
         queryKey: ['debtors', suchbegriff],
         queryFn: () => api.listDebtors(1, 100, suchbegriff || undefined),
         staleTime: 30000,
         retry: 1,
     });
 
-    const { data: apiDebts } = useQuery({
+    const { data: apiDebts, error: debtsError } = useQuery({
         queryKey: ['debts'],
         queryFn: () => api.listDebts(),
         staleTime: 30000,
@@ -218,7 +219,13 @@ export function Debtors() {
                     </Select>
                 </div>
 
-                {isLoading ? (
+                {debtorsError ? (
+                    <ErrorDisplay
+                        title="Failed to load debtors"
+                        message={debtorsError instanceof Error ? debtorsError.message : "An error occurred while loading debtors"}
+                        onRetry={() => refetchDebtors()}
+                    />
+                ) : isLoading ? (
                     <div className="text-center py-12">
                         <p className="text-muted-foreground">Laden...</p>
                     </div>

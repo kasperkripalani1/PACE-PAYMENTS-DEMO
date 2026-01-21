@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { ArrowLeft, User, Mail, Phone, Building2, Euro, FileText, CheckCircle, XCircle } from "lucide-react";
 import { api } from "@/api/client";
+import { logger } from "@/lib/logger";
 
 export function NewCase() {
     const navigate = useNavigate();
@@ -69,7 +70,7 @@ export function NewCase() {
             // Navigate after showing success message
             setTimeout(() => navigate("/cases"), 1500);
         } catch (error) {
-            console.error("Failed to create case:", error);
+            logger.error("Failed to create case", error);
             showToast('error', error instanceof Error ? error.message : "Failed to create case. Please try again.");
             setIsSubmitting(false);
         }

@@ -4,10 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Lock, Mail } from "lucide-react";
-import { api } from "@/api/client";
+import { api, ApiError } from "@/api/client";
+import { logger } from "@/lib/logger";
+import { useAuthStore } from "@/stores/authStore";
 
 export function Login() {
     const navigate = useNavigate();
+    const login = useAuthStore((state) => state.login);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [isLoading, setIsLoading] = useState(false);
@@ -19,13 +22,19 @@ export function Login() {
         setError("");
 
         try {
-            // Retrieve the access token from the response
             const response = await api.login(email, password);
-            localStorage.setItem("access_token", response.access_token);
+            login(response.access_token, response.user);
+            logger.info('User logged in successfully', { userId: response.user.id });
             navigate("/");
         } catch (err) {
-            setError("Invalid email or password");
-            console.error(err);
+            let errorMessage = "Invalid email or password";
+
+            if (err instanceof ApiError) {
+                errorMessage = err.message;
+            }
+
+            setError(errorMessage);
+            logger.error('Login failed', err);
         } finally {
             setIsLoading(false);
         }

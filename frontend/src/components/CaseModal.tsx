@@ -45,7 +45,6 @@ export function CaseModal({ isOpen, onClose, caseData }: CaseModalProps) {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         // TODO: Call API to create/update case
-        console.log("Submit:", formData);
         onClose();
     };
 

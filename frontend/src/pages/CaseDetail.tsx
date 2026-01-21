@@ -7,6 +7,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { AuditTrail, type AuditTrailEvent } from "@/components/AuditTrail";
 import { InternalNotesChat, type NoteMessage } from "@/components/InternalNotesChat";
 import { api } from "@/api/client";
+import { logger } from "@/lib/logger";
 import {
     Phone,
     Mail,
@@ -242,7 +243,7 @@ export function CaseDetail() {
                 setIsPaused(true);
             }
         } catch (error) {
-            console.error("Failed to toggle automation:", error);
+            logger.error("Failed to toggle automation", error);
             // Still toggle locally for demo purposes if API fails
             setIsPaused(!isPaused);
         } finally {
@@ -270,7 +271,7 @@ export function CaseDetail() {
                 await api.sendNegotiationReply(id, message);
             }
         } catch (error) {
-            console.error("Failed to save note:", error);
+            logger.error("Failed to save note", error);
             // Note is still shown locally even if API fails
         } finally {
             setIsNoteSending(false);

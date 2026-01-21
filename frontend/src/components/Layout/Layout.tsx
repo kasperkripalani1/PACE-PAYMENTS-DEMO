@@ -135,15 +135,19 @@ export function Layout() {
                         {/* Right Actions */}
                         <div className="flex items-center gap-3">
                             {/* Notifications */}
-                            <button className="relative p-2 rounded-lg hover:bg-muted transition-colors">
+                            <button
+                                className="relative p-2 rounded-lg hover:bg-muted transition-colors"
+                                aria-label="Notifications (1 unread)"
+                            >
                                 <Bell className="w-5 h-5 text-muted-foreground" />
-                                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" />
+                                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" aria-hidden="true" />
                             </button>
 
                             {/* Settings */}
                             <button
                                 className="p-2 rounded-lg hover:bg-muted transition-colors"
                                 onClick={() => navigate("/settings")}
+                                aria-label="Settings"
                             >
                                 <Settings className="w-5 h-5 text-muted-foreground" />
                             </button>
