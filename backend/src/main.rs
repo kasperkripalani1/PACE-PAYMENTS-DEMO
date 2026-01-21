@@ -5,7 +5,7 @@ use axum::{
     routing::{get, post, put, delete},
     Router,
 };
-use http::HeaderValue;
+use axum::http::HeaderValue;
 use tower_http::cors::{CorsLayer, Any};
 use tower_http::trace::TraceLayer;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
