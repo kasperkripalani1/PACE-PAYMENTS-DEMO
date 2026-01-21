@@ -1,0 +1,174 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import { X } from "lucide-react";
+
+interface CaseModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    caseData?: {
+        id: string;
+        aktenzeichen: string;
+        schuldnerName: string;
+        schuldnerEmail: string;
+        schuldnerTelefon: string;
+        schuldnerAdresse: string;
+        glaeubiger: string;
+        forderung: number;
+        status: string;
+    } | null;
+}
+
+export function CaseModal({ isOpen, onClose, caseData }: CaseModalProps) {
+    const isEdit = !!caseData;
+
+    const [formData, setFormData] = useState({
+        aktenzeichen: caseData?.aktenzeichen || "",
+        schuldnerName: caseData?.schuldnerName || "",
+        schuldnerEmail: caseData?.schuldnerEmail || "",
+        schuldnerTelefon: caseData?.schuldnerTelefon || "",
+        schuldnerAdresse: caseData?.schuldnerAdresse || "",
+        glaeubiger: caseData?.glaeubiger || "",
+        forderung: caseData?.forderung?.toString() || "",
+        status: caseData?.status || "offen",
+    });
+
+    if (!isOpen) return null;
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        // TODO: Call API to create/update case
+        console.log("Submit:", formData);
+        onClose();
+    };
+
+    return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+            {/* Backdrop */}
+            <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
+
+            {/* Modal */}
+            <div className="relative bg-card border border-border rounded-lg shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                {/* Header */}
+                <div className="flex items-center justify-between p-6 border-b border-border">
+                    <h2 className="text-xl font-semibold text-foreground">
+                        {isEdit ? "Fall bearbeiten" : "Neuer Fall"}
+                    </h2>
+                    <Button variant="ghost" size="sm" onClick={onClose}>
+                        <X className="w-4 h-4" />
+                    </Button>
+                </div>
+
+                {/* Form */}
+                <form onSubmit={handleSubmit} className="p-6 space-y-6">
+                    {/* Case Info */}
+                    <div>
+                        <h3 className="text-sm font-medium text-muted-foreground mb-3">Falldaten</h3>
+                        <div className="grid gap-4 md:grid-cols-2">
+                            <div>
+                                <label className="text-sm font-medium text-foreground mb-1 block">Aktenzeichen</label>
+                                <Input
+                                    value={formData.aktenzeichen}
+                                    onChange={(e) => setFormData({ ...formData, aktenzeichen: e.target.value })}
+                                    placeholder="INK-2024-XXX"
+                                />
+                            </div>
+                            <div>
+                                <label className="text-sm font-medium text-foreground mb-1 block">Status</label>
+                                <Select value={formData.status} onValueChange={(v) => setFormData({ ...formData, status: v })}>
+                                    <SelectTrigger>
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="offen">Offen</SelectItem>
+                                        <SelectItem value="in_bearbeitung">In Bearbeitung</SelectItem>
+                                        <SelectItem value="mahnung">Mahnung</SelectItem>
+                                        <SelectItem value="inkasso">Inkasso</SelectItem>
+                                        <SelectItem value="gerichtlich">Gerichtlich</SelectItem>
+                                        <SelectItem value="abgeschlossen">Abgeschlossen</SelectItem>
+                                        <SelectItem value="abgeschrieben">Abgeschrieben</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div>
+                                <label className="text-sm font-medium text-foreground mb-1 block">Gläubiger</label>
+                                <Input
+                                    value={formData.glaeubiger}
+                                    onChange={(e) => setFormData({ ...formData, glaeubiger: e.target.value })}
+                                    placeholder="Firmenname"
+                                />
+                            </div>
+                            <div>
+                                <label className="text-sm font-medium text-foreground mb-1 block">Forderung (€)</label>
+                                <Input
+                                    type="number"
+                                    step="0.01"
+                                    value={formData.forderung}
+                                    onChange={(e) => setFormData({ ...formData, forderung: e.target.value })}
+                                    placeholder="0.00"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Debtor Info */}
+                    <div>
+                        <h3 className="text-sm font-medium text-muted-foreground mb-3">Schuldnerdaten</h3>
+                        <div className="grid gap-4 md:grid-cols-2">
+                            <div className="md:col-span-2">
+                                <label className="text-sm font-medium text-foreground mb-1 block">Name</label>
+                                <Input
+                                    value={formData.schuldnerName}
+                                    onChange={(e) => setFormData({ ...formData, schuldnerName: e.target.value })}
+                                    placeholder="Vor- und Nachname"
+                                />
+                            </div>
+                            <div>
+                                <label className="text-sm font-medium text-foreground mb-1 block">E-Mail</label>
+                                <Input
+                                    type="email"
+                                    value={formData.schuldnerEmail}
+                                    onChange={(e) => setFormData({ ...formData, schuldnerEmail: e.target.value })}
+                                    placeholder="email@beispiel.de"
+                                />
+                            </div>
+                            <div>
+                                <label className="text-sm font-medium text-foreground mb-1 block">Telefon</label>
+                                <Input
+                                    value={formData.schuldnerTelefon}
+                                    onChange={(e) => setFormData({ ...formData, schuldnerTelefon: e.target.value })}
+                                    placeholder="+49 ..."
+                                />
+                            </div>
+                            <div className="md:col-span-2">
+                                <label className="text-sm font-medium text-foreground mb-1 block">Adresse</label>
+                                <Input
+                                    value={formData.schuldnerAdresse}
+                                    onChange={(e) => setFormData({ ...formData, schuldnerAdresse: e.target.value })}
+                                    placeholder="Straße, PLZ Ort"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex justify-end gap-3 pt-4 border-t border-border">
+                        <Button type="button" variant="secondary" onClick={onClose}>
+                            Abbrechen
+                        </Button>
+                        <Button type="submit">
+                            {isEdit ? "Speichern" : "Fall erstellen"}
+                        </Button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+}
