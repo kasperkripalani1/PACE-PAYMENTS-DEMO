@@ -3,9 +3,9 @@ use std::sync::Arc;
 
 use axum::{
     routing::{get, post, put, delete},
+    http::HeaderValue,
     Router,
 };
-use http::HeaderValue;
 use tower_http::cors::{CorsLayer, Any};
 use tower_http::trace::TraceLayer;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
@@ -18,11 +18,13 @@ mod services;
 mod middleware;
 
 pub use error::{AppError, Result};
+use middleware::rate_limit::RateLimiter;
 
 #[derive(Clone)]
 pub struct AppState {
     pub config: Arc<config::Config>,
     pub db: sqlx::PgPool,
+    pub rate_limiter: Arc<RateLimiter>,
 }
 
 #[tokio::main]
@@ -56,9 +58,13 @@ async fn main() -> anyhow::Result<()> {
         .expect("Failed to run migrations");
     tracing::info!("Database migrations completed");
 
+    // Initialize rate limiter (default: 100 requests per minute)
+    let rate_limiter = Arc::new(RateLimiter::default());
+
     let state = AppState {
         config: Arc::new(config.clone()),
         db: db_pool,
+        rate_limiter,
     };
 
     // Build CORS layer
@@ -80,7 +86,10 @@ async fn main() -> anyhow::Result<()> {
     tracing::info!("Server listening on {}", addr);
     
     let listener = tokio::net::TcpListener::bind(addr).await?;
-    axum::serve(listener, app).await?;
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<SocketAddr>()
+    ).await?;
 
     Ok(())
 }
@@ -89,7 +98,8 @@ fn api_routes(state: AppState) -> Router<AppState> {
     let public_routes = Router::new()
         .route("/auth/login", post(routes::auth::login))
         .route("/auth/register", post(routes::auth::register))
-        .route("/auth/refresh", post(routes::auth::refresh_token));
+        .route("/auth/refresh", post(routes::auth::refresh_token))
+        .route_layer(axum::middleware::from_fn_with_state(state.clone(), middleware::rate_limit::rate_limit_middleware));
 
     let protected_routes = Router::new()
         // Debtor routes
