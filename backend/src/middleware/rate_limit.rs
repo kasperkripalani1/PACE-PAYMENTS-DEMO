@@ -1,9 +1,18 @@
 use std::collections::HashMap;
+use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::RwLock;
+use axum::{
+    extract::{ConnectInfo, Request, State},
+    http::StatusCode,
+    middleware::Next,
+    response::Response,
+};
+use crate::AppState;
 
 /// Simple in-memory rate limiter
+#[derive(Clone)]
 pub struct RateLimiter {
     requests: Arc<RwLock<HashMap<String, Vec<Instant>>>>,
     max_requests: usize,
@@ -58,5 +67,21 @@ impl Default for RateLimiter {
     fn default() -> Self {
         // Default: 100 requests per minute
         Self::new(100, 60)
+    }
+}
+
+pub async fn rate_limit_middleware(
+    State(state): State<AppState>,
+    ConnectInfo(addr): ConnectInfo<SocketAddr>,
+    req: Request,
+    next: Next,
+) -> Result<Response, StatusCode> {
+    let ip = addr.ip().to_string();
+
+    if state.rate_limiter.is_allowed(&ip).await {
+        Ok(next.run(req).await)
+    } else {
+        tracing::warn!("Rate limit exceeded for IP: {}", ip);
+        Err(StatusCode::TOO_MANY_REQUESTS)
     }
 }
