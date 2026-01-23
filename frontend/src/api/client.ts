@@ -362,6 +362,13 @@ class ApiClient {
     });
   }
 
+  async updateDebt(id: string, data: Partial<import('../types').CreateDebtRequest> & { status?: string; current_amount?: number }) {
+    return this.request<import('../types').Debt>(`/api/v1/debts/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
   // Payment Plans
   async listPaymentPlans(debtorId?: string, debtId?: string) {
     const params = new URLSearchParams();
