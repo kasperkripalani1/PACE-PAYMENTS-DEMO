@@ -89,6 +89,15 @@ export interface AuditTrailProps extends React.HTMLAttributes<HTMLDivElement> {
     onFilterChange?: (filter: string) => void;
 }
 
+const formatTimestamp = (timestamp: string) => {
+    const date = new Date(timestamp);
+    return date.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+    });
+};
+
 const AuditTrail = React.forwardRef<HTMLDivElement, AuditTrailProps>(
     (
         {
@@ -103,43 +112,44 @@ const AuditTrail = React.forwardRef<HTMLDivElement, AuditTrailProps>(
     ) => {
         const [filter, setFilter] = React.useState("All Activity");
 
-        const formatTimestamp = (timestamp: string) => {
-            const date = new Date(timestamp);
-            return date.toLocaleTimeString("en-US", {
-                hour: "numeric",
-                minute: "2-digit",
-                hour12: true,
-            });
-        };
-
-        const formatDate = (timestamp: string) => {
-            const date = new Date(timestamp);
+        // Group events by date
+        // BOLT: Memoize grouping to prevent expensive recalculation on every render (e.g. filter changes)
+        // Optimizes O(N) operation where N is number of events
+        const groupedEvents = React.useMemo(() => {
+            // Create reference dates once per batch instead of for every event
             const today = new Date();
             const yesterday = new Date(today);
             yesterday.setDate(yesterday.getDate() - 1);
 
-            if (date.toDateString() === today.toDateString()) {
-                return "TODAY";
-            } else if (date.toDateString() === yesterday.toDateString()) {
-                return "YESTERDAY";
-            } else {
-                return date.toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                }).toUpperCase();
-            }
-        };
+            const todayStr = today.toDateString();
+            const yesterdayStr = yesterday.toDateString();
 
-        // Group events by date
-        const groupedEvents = events.reduce((acc, event) => {
-            const dateKey = formatDate(event.timestamp);
-            if (!acc[dateKey]) {
-                acc[dateKey] = [];
-            }
-            acc[dateKey].push(event);
-            return acc;
-        }, {} as Record<string, AuditTrailEvent[]>);
+            const getDateFormat = (timestamp: string) => {
+                const date = new Date(timestamp);
+                const dateStr = date.toDateString();
+
+                if (dateStr === todayStr) {
+                    return "TODAY";
+                } else if (dateStr === yesterdayStr) {
+                    return "YESTERDAY";
+                } else {
+                    return date.toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                    }).toUpperCase();
+                }
+            };
+
+            return events.reduce((acc, event) => {
+                const dateKey = getDateFormat(event.timestamp);
+                if (!acc[dateKey]) {
+                    acc[dateKey] = [];
+                }
+                acc[dateKey].push(event);
+                return acc;
+            }, {} as Record<string, AuditTrailEvent[]>);
+        }, [events]);
 
         return (
             <Card ref={ref} className={cn("p-6", className)} {...props}>
