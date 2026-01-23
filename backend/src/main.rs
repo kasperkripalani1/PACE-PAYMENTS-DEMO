@@ -23,6 +23,7 @@ pub use error::{AppError, Result};
 pub struct AppState {
     pub config: Arc<config::Config>,
     pub db: sqlx::PgPool,
+    pub rate_limiter: middleware::rate_limit::RateLimiter,
 }
 
 #[tokio::main]
@@ -59,6 +60,7 @@ async fn main() -> anyhow::Result<()> {
     let state = AppState {
         config: Arc::new(config.clone()),
         db: db_pool,
+        rate_limiter: middleware::rate_limit::RateLimiter::default(),
     };
 
     // Build CORS layer
@@ -80,7 +82,7 @@ async fn main() -> anyhow::Result<()> {
     tracing::info!("Server listening on {}", addr);
     
     let listener = tokio::net::TcpListener::bind(addr).await?;
-    axum::serve(listener, app).await?;
+    axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>()).await?;
 
     Ok(())
 }
@@ -89,7 +91,11 @@ fn api_routes(state: AppState) -> Router<AppState> {
     let public_routes = Router::new()
         .route("/auth/login", post(routes::auth::login))
         .route("/auth/register", post(routes::auth::register))
-        .route("/auth/refresh", post(routes::auth::refresh_token));
+        .route("/auth/refresh", post(routes::auth::refresh_token))
+        .route_layer(axum::middleware::from_fn_with_state(
+            state.clone(),
+            middleware::rate_limit::rate_limit_middleware,
+        ));
 
     let protected_routes = Router::new()
         // Debtor routes
