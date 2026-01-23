@@ -73,7 +73,7 @@ pub async fn register(
     let auth_service = AuthService::new((*state.config).clone());
     let password_hash = auth_service.hash_password(&req.password)?;
     
-    let role = req.role.unwrap_or(UserRole::Agent);
+    let role = UserRole::Agent;
     
     // Create user
     let user = sqlx::query_as!(
