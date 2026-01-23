@@ -224,8 +224,8 @@ export function Dunning() {
     };
 
     const handleToggleEngine = () => {
-        const action = engineActive ? 'pausieren' : 'aktivieren';
-        if (confirm(`Möchten Sie die Dunning Engine wirklich ${action}?`)) {
+        const action = engineActive ? 'pause' : 'activate';
+        if (confirm(`Are you sure you want to ${action} the Dunning Engine?`)) {
             setEngineActive(!engineActive);
         }
     };
@@ -576,7 +576,7 @@ export function Dunning() {
                                             )}
                                             <Button variant="ghost" size="sm" onClick={(e) => {
                                                 e.stopPropagation();
-                                                alert(`Batch "${batch.name}" bearbeiten: Diese Funktion ist in Entwicklung`);
+                                                alert(`Batch "${batch.name}" edit: This feature is under development`);
                                             }}>
                                                 <Edit className="w-4 h-4" />
                                             </Button>

@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
-import { Search, Bell, Plus, Settings, User, ArrowRight } from "lucide-react";
+import { Search, Bell, Plus, Settings, User, ArrowRight, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar } from "@/components/ui/avatar";
+import { useTheme } from "@/lib/theme";
 import {
     DropdownMenu,
     DropdownMenuTrigger,
@@ -25,6 +26,7 @@ const searchableDebtors = [
 
 export function Layout() {
     const navigate = useNavigate();
+    const { setTheme, resolvedTheme } = useTheme();
     const [searchQuery, setSearchQuery] = useState("");
     const [showResults, setShowResults] = useState(false);
     const searchRef = useRef<HTMLDivElement>(null);
@@ -141,6 +143,19 @@ export function Layout() {
                             >
                                 <Bell className="w-5 h-5 text-muted-foreground" />
                                 <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" aria-hidden="true" />
+                            </button>
+
+                            {/* Theme Toggle */}
+                            <button
+                                className="p-2 rounded-lg hover:bg-muted transition-colors"
+                                onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+                                aria-label={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} mode`}
+                            >
+                                {resolvedTheme === 'dark' ? (
+                                    <Sun className="w-5 h-5 text-muted-foreground" />
+                                ) : (
+                                    <Moon className="w-5 h-5 text-muted-foreground" />
+                                )}
                             </button>
 
                             {/* Settings */}

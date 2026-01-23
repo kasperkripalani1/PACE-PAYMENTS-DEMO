@@ -88,8 +88,8 @@ export function NewCase() {
             {/* Toast Notification */}
             {toast && (
                 <div className={`fixed top-4 right-4 z-50 flex items-center gap-3 px-4 py-3 rounded-lg shadow-lg transition-all ${toast.type === 'success'
-                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200'
-                        : 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200'
+                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200'
+                    : 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200'
                     }`}>
                     {toast.type === 'success' ? (
                         <CheckCircle className="w-5 h-5" />
@@ -106,9 +106,9 @@ export function NewCase() {
                     <ArrowLeft className="w-5 h-5" />
                 </Button>
                 <div>
-                    <h1 className="text-3xl font-bold text-foreground">Neuer Fall anlegen</h1>
+                    <h1 className="text-3xl font-bold text-foreground">Create New Case</h1>
                     <p className="text-muted-foreground">
-                        Erfassen Sie die Daten des neuen Schuldners
+                        Enter the debtor and claim details
                     </p>
                 </div>
             </div>
@@ -118,37 +118,37 @@ export function NewCase() {
                 <Card className="p-6 mb-6">
                     <div className="flex items-center gap-2 mb-6">
                         <User className="w-5 h-5 text-primary" />
-                        <h2 className="text-lg font-semibold">Schuldner-Informationen</h2>
+                        <h2 className="text-lg font-semibold">Debtor Information</h2>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <Label htmlFor="firstName">Vorname *</Label>
+                            <Label htmlFor="firstName">First Name *</Label>
                             <Input
                                 id="firstName"
-                                placeholder="Max"
+                                placeholder="John"
                                 value={formData.firstName}
                                 onChange={(e) => handleChange("firstName", e.target.value)}
                                 required
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="lastName">Nachname *</Label>
+                            <Label htmlFor="lastName">Last Name *</Label>
                             <Input
                                 id="lastName"
-                                placeholder="Mustermann"
+                                placeholder="Doe"
                                 value={formData.lastName}
                                 onChange={(e) => handleChange("lastName", e.target.value)}
                                 required
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="email">E-Mail-Adresse *</Label>
+                            <Label htmlFor="email">Email Address *</Label>
                             <div className="relative">
                                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                                 <Input
                                     id="email"
                                     type="email"
-                                    placeholder="max.mustermann@email.de"
+                                    placeholder="john.doe@email.com"
                                     className="pl-10"
                                     value={formData.email}
                                     onChange={(e) => handleChange("email", e.target.value)}
@@ -157,13 +157,13 @@ export function NewCase() {
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="phone">Telefonnummer</Label>
+                            <Label htmlFor="phone">Phone Number</Label>
                             <div className="relative">
                                 <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                                 <Input
                                     id="phone"
                                     type="tel"
-                                    placeholder="+49 176 1234567"
+                                    placeholder="+1 555 123 4567"
                                     className="pl-10"
                                     value={formData.phone}
                                     onChange={(e) => handleChange("phone", e.target.value)}
@@ -177,11 +177,11 @@ export function NewCase() {
                 <Card className="p-6 mb-6">
                     <div className="flex items-center gap-2 mb-6">
                         <Euro className="w-5 h-5 text-primary" />
-                        <h2 className="text-lg font-semibold">Forderungs-Details</h2>
+                        <h2 className="text-lg font-semibold">Claim Details</h2>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <Label htmlFor="creditor">Gläubiger *</Label>
+                            <Label htmlFor="creditor">Creditor *</Label>
                             <Select
                                 value={formData.creditor}
                                 onValueChange={(value) => handleChange("creditor", value)}
@@ -189,20 +189,20 @@ export function NewCase() {
                                 <SelectTrigger>
                                     <div className="flex items-center gap-2">
                                         <Building2 className="w-4 h-4 text-muted-foreground" />
-                                        <SelectValue placeholder="Gläubiger auswählen" />
+                                        <SelectValue placeholder="Select creditor" />
                                     </div>
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="sparkasse">Sparkasse München</SelectItem>
-                                    <SelectItem value="vodafone">Vodafone GmbH</SelectItem>
-                                    <SelectItem value="deutsche-bank">Deutsche Bank AG</SelectItem>
-                                    <SelectItem value="1und1">1&1 Internet AG</SelectItem>
-                                    <SelectItem value="other">Andere</SelectItem>
+                                    <SelectItem value="acme-corp">Acme Corporation</SelectItem>
+                                    <SelectItem value="global-services">Global Services Inc.</SelectItem>
+                                    <SelectItem value="tech-solutions">Tech Solutions Ltd.</SelectItem>
+                                    <SelectItem value="finance-group">Finance Group LLC</SelectItem>
+                                    <SelectItem value="other">Other</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="amount">Forderungsbetrag (€) *</Label>
+                            <Label htmlFor="amount">Claim Amount (€) *</Label>
                             <div className="relative">
                                 <Euro className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                                 <Input
@@ -219,7 +219,7 @@ export function NewCase() {
                             </div>
                         </div>
                         <div className="space-y-2 col-span-2">
-                            <Label htmlFor="invoiceRef">Rechnungsnummer</Label>
+                            <Label htmlFor="invoiceRef">Invoice Reference</Label>
                             <div className="relative">
                                 <FileText className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                                 <Input
@@ -237,10 +237,10 @@ export function NewCase() {
                 {/* Notes */}
                 <Card className="p-6 mb-6">
                     <div className="space-y-2">
-                        <Label htmlFor="notes">Notizen</Label>
+                        <Label htmlFor="notes">Notes</Label>
                         <textarea
                             id="notes"
-                            placeholder="Zusätzliche Informationen zum Fall..."
+                            placeholder="Additional information about this case..."
                             className="w-full h-24 px-3 py-2 text-sm rounded-md border border-input bg-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring resize-none"
                             value={formData.notes}
                             onChange={(e) => handleChange("notes", e.target.value)}
@@ -255,14 +255,14 @@ export function NewCase() {
                         variant="outline"
                         onClick={() => navigate(-1)}
                     >
-                        Abbrechen
+                        Cancel
                     </Button>
                     <Button
                         type="submit"
                         disabled={!isFormValid || isSubmitting}
                         className="min-w-32"
                     >
-                        {isSubmitting ? "Wird gespeichert..." : "Fall anlegen"}
+                        {isSubmitting ? "Creating..." : "Create Case"}
                     </Button>
                 </div>
             </form>
