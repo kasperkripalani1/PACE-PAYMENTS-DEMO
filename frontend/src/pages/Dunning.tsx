@@ -145,6 +145,9 @@ export function Dunning() {
     const [filterStatus, setFilterStatus] = useState<string>("all");
     const [isRefreshing, setIsRefreshing] = useState(false);
 
+    // Edit form state
+    const [editFormData, setEditFormData] = useState<{ trigger: string; fees: string; templateName: string } | null>(null);
+
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat("de-DE", {
             style: "currency",
@@ -199,6 +202,34 @@ export function Dunning() {
 
     const selectedStage = editStageId ? dunningStages.find(s => s.id === editStageId) : null;
 
+    // Initialize edit form when stage selected
+    const openEditModal = (stageId: string) => {
+        const stage = dunningStages.find(s => s.id === stageId);
+        if (stage) {
+            setEditFormData({ trigger: stage.trigger, fees: stage.fees, templateName: stage.template.name });
+            setEditStageId(stageId);
+        }
+    };
+
+    const handleSaveStage = () => {
+        if (editStageId && editFormData) {
+            setDunningStages(prev => prev.map(s =>
+                s.id === editStageId
+                    ? { ...s, trigger: editFormData.trigger, fees: editFormData.fees, template: { ...s.template, name: editFormData.templateName } }
+                    : s
+            ));
+        }
+        setEditStageId(null);
+        setEditFormData(null);
+    };
+
+    const handleToggleEngine = () => {
+        const action = engineActive ? 'pausieren' : 'aktivieren';
+        if (confirm(`Möchten Sie die Dunning Engine wirklich ${action}?`)) {
+            setEngineActive(!engineActive);
+        }
+    };
+
     return (
         <div className="space-y-6">
             {/* Breadcrumb */}
@@ -242,7 +273,7 @@ export function Dunning() {
                             "gap-2",
                             !engineActive && "text-emerald-600 border-emerald-200 hover:bg-emerald-50"
                         )}
-                        onClick={() => setEngineActive(!engineActive)}
+                        onClick={handleToggleEngine}
                     >
                         {engineActive ? (
                             <>
@@ -296,7 +327,7 @@ export function Dunning() {
                                                     </button>
                                                 </DropdownMenuTrigger>
                                                 <DropdownMenuContent align="end">
-                                                    <DropdownMenuItem onClick={() => setEditStageId(stage.id)}>
+                                                    <DropdownMenuItem onClick={() => openEditModal(stage.id)}>
                                                         <Edit className="w-4 h-4 mr-2" />
                                                         Edit Stage
                                                     </DropdownMenuItem>
@@ -342,7 +373,7 @@ export function Dunning() {
                                             </div>
                                             <button
                                                 className="p-1.5 hover:bg-background rounded transition-colors"
-                                                onClick={() => setEditStageId(stage.id)}
+                                                onClick={() => openEditModal(stage.id)}
                                             >
                                                 <Edit className="w-3 h-3 text-muted-foreground" />
                                             </button>
@@ -388,21 +419,36 @@ export function Dunning() {
                         <div className="grid grid-cols-2 gap-4">
                             <div>
                                 <label className="text-sm font-medium">Trigger</label>
-                                <p className="text-sm text-muted-foreground">{selectedStage?.trigger}</p>
+                                <input
+                                    type="text"
+                                    value={editFormData?.trigger || ''}
+                                    onChange={(e) => setEditFormData(prev => prev ? { ...prev, trigger: e.target.value } : null)}
+                                    className="w-full mt-1 px-3 py-2 border border-border rounded-lg bg-background text-foreground"
+                                />
                             </div>
                             <div>
                                 <label className="text-sm font-medium">Fees</label>
-                                <p className="text-sm text-muted-foreground">{selectedStage?.fees}</p>
+                                <input
+                                    type="text"
+                                    value={editFormData?.fees || ''}
+                                    onChange={(e) => setEditFormData(prev => prev ? { ...prev, fees: e.target.value } : null)}
+                                    className="w-full mt-1 px-3 py-2 border border-border rounded-lg bg-background text-foreground"
+                                />
                             </div>
                         </div>
                         <div>
                             <label className="text-sm font-medium">Template</label>
-                            <p className="text-sm text-muted-foreground">{selectedStage?.template.name}</p>
+                            <input
+                                type="text"
+                                value={editFormData?.templateName || ''}
+                                onChange={(e) => setEditFormData(prev => prev ? { ...prev, templateName: e.target.value } : null)}
+                                className="w-full mt-1 px-3 py-2 border border-border rounded-lg bg-background text-foreground"
+                            />
                         </div>
                     </div>
                     <DialogFooter>
-                        <Button variant="outline" onClick={() => setEditStageId(null)}>Cancel</Button>
-                        <Button onClick={() => setEditStageId(null)}>Save Changes</Button>
+                        <Button variant="outline" onClick={() => { setEditStageId(null); setEditFormData(null); }}>Cancel</Button>
+                        <Button onClick={handleSaveStage}>Save Changes</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
@@ -528,7 +574,10 @@ export function Dunning() {
                                                     Approve
                                                 </Button>
                                             )}
-                                            <Button variant="ghost" size="sm">
+                                            <Button variant="ghost" size="sm" onClick={(e) => {
+                                                e.stopPropagation();
+                                                alert(`Batch "${batch.name}" bearbeiten: Diese Funktion ist in Entwicklung`);
+                                            }}>
                                                 <Edit className="w-4 h-4" />
                                             </Button>
                                         </div>

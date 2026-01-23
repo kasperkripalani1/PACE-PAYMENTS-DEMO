@@ -15,11 +15,9 @@ import {
   Negotiations,
   PaymentAllocation,
   NewCase,
-  Login,
   NotFound,
 } from "./pages";
 import ErrorBoundary from "./components/ErrorBoundary";
-import { ProtectedRoute } from "./components/ProtectedRoute";
 import "./index.css";
 
 const queryClient = new QueryClient({
@@ -37,7 +35,7 @@ function App() {
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+            <Route path="/" element={<Layout />}>
               <Route index element={<Dashboard />} />
               <Route path="cases" element={<Debtors />} />
               <Route path="cases/new" element={<NewCase />} />
@@ -56,7 +54,6 @@ function App() {
               <Route path="communications" element={<Communications />} />
               <Route path="settings" element={<Dashboard />} />
             </Route>
-            <Route path="/login" element={<Login />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

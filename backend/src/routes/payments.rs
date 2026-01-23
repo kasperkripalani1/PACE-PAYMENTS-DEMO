@@ -2,6 +2,7 @@ use axum::{
     extract::{Path, Query, State},
     Json,
 };
+use bigdecimal::BigDecimal;
 use serde::Deserialize;
 use uuid::Uuid;
 use crate::{AppState, Result, AppError};
@@ -125,6 +126,8 @@ pub async fn create_payment_plan(
     
     let total_amount = debt.current_amount;
     let installment_amount = total_amount / req.installments as f64;
+    let total_amount_bd = BigDecimal::try_from(total_amount).unwrap_or_default();
+    let installment_amount_bd = BigDecimal::try_from(installment_amount).unwrap_or_default();
     
     // Calculate next payment date based on frequency
     let next_payment_date = req.start_date;
@@ -150,9 +153,9 @@ pub async fn create_payment_plan(
         "#,
         req.debt_id,
         debt.debtor_id,
-        total_amount,
+        total_amount_bd,
         req.installments,
-        installment_amount,
+        installment_amount_bd,
         req.frequency as PaymentFrequency,
         req.start_date,
         next_payment_date,
@@ -227,7 +230,7 @@ pub async fn update_payment_plan(
             installments_completed, notes, created_at, updated_at
         "#,
         existing.id,
-        req.status as Option<PaymentPlanStatus>,
+        req.status.clone() as Option<PaymentPlanStatus>,
         req.next_payment_date,
         req.notes
     )

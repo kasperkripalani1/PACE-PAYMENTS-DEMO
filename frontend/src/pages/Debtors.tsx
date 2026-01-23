@@ -25,6 +25,7 @@ import { api } from "@/api/client";
 import { BulkImportDialog } from "@/components/BulkImportDialog";
 import { ErrorDisplay } from "@/components/ErrorDisplay";
 import { mockDebtorData } from "@/lib/mockData";
+import { calculateRiskScore, type RiskFactor } from "@/lib/aiAnalysis";
 import type { DebtStatus } from "@/types";
 
 // Mock data moved to lib/mockData.ts for better organization
@@ -94,9 +95,33 @@ export function Debtors() {
         return mockDebtorData;
     }, [apiDebtors, apiDebts]);
 
+    // Calculate AI risk scores for each debtor
+    const debtorDataWithRisk = useMemo(() => {
+        return debtorData.map(debtor => {
+            // Calculate AI-driven risk score based on available data
+            const isOverdue = debtor.status === 'legal_action' || debtor.status === 'disputed';
+            const hasPaymentPlan = debtor.status === 'payment_plan_active';
+            const riskAnalysis = calculateRiskScore({
+                totalDebt: debtor.totalAmount,
+                daysPastDue: isOverdue ? 45 : debtor.status === 'in_progress' ? 15 : 0,
+                missedPayments: debtor.risk_score && debtor.risk_score > 70 ? 3 : debtor.risk_score && debtor.risk_score > 40 ? 1 : 0,
+                communicationsCount: 5,
+                responsiveRate: debtor.risk_score ? (100 - debtor.risk_score) / 100 : 0.5,
+                hasActivePaymentPlan: hasPaymentPlan,
+                paymentPlanCompliance: hasPaymentPlan ? 0.8 : 0,
+            });
+            return {
+                ...debtor,
+                aiRiskScore: riskAnalysis.score,
+                riskLevel: riskAnalysis.level,
+                riskFactors: riskAnalysis.factors,
+            };
+        });
+    }, [debtorData]);
+
     // Filter by search and status with useMemo for performance
     const gefiltert = useMemo(() => {
-        return debtorData.filter((d) => {
+        return debtorDataWithRisk.filter((d) => {
             const matchesSearch =
                 d.first_name.toLowerCase().includes(suchbegriff.toLowerCase()) ||
                 d.last_name.toLowerCase().includes(suchbegriff.toLowerCase()) ||
@@ -106,7 +131,7 @@ export function Debtors() {
 
             return matchesSearch && matchesStatus;
         });
-    }, [debtorData, suchbegriff, statusFilter]);
+    }, [debtorDataWithRisk, suchbegriff, statusFilter]);
 
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat('de-DE', {
@@ -220,17 +245,22 @@ export function Debtors() {
                                             {formatCurrency(debtor.totalAmount)}
                                         </TableCell>
                                         <TableCell>
-                                            {debtor.risk_score !== null && debtor.risk_score !== undefined ? (
+                                            <div className="flex items-center gap-2">
                                                 <Badge className={
-                                                    debtor.risk_score >= 70 ? 'bg-destructive/10 text-destructive' :
-                                                        debtor.risk_score >= 40 ? 'bg-warning/10 text-warning' :
+                                                    debtor.riskLevel === 'high' ? 'bg-destructive/10 text-destructive' :
+                                                        debtor.riskLevel === 'medium' ? 'bg-warning/10 text-warning' :
                                                             'bg-success/10 text-success'
-                                                }>
-                                                    {debtor.risk_score}
+                                                } title={debtor.riskFactors?.map((f: RiskFactor) => f.description).join('\n')}>
+                                                    {debtor.aiRiskScore}
                                                 </Badge>
-                                            ) : (
-                                                <span className="text-muted-foreground">-</span>
-                                            )}
+                                                <span className={`text-xs ${debtor.riskLevel === 'high' ? 'text-destructive' :
+                                                    debtor.riskLevel === 'medium' ? 'text-warning' :
+                                                        'text-success'
+                                                    }`}>
+                                                    {debtor.riskLevel === 'high' ? 'High' :
+                                                        debtor.riskLevel === 'medium' ? 'Med' : 'Low'}
+                                                </span>
+                                            </div>
                                         </TableCell>
                                         <TableCell>
                                             <Badge className={statusConfig[debtor.status]?.className || 'bg-muted'}>

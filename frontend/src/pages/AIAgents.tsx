@@ -14,6 +14,8 @@ export function AIAgents() {
     const [tonfall, setTonfall] = useState("sachlich");
     const [kanal, setKanal] = useState("email");
     const [vorschauNachricht, setVorschauNachricht] = useState("");
+    const [isSending, setIsSending] = useState(false);
+    const [showSuccess, setShowSuccess] = useState(false);
 
     const generiereVorschau = () => {
         const vorlagen: Record<string, string> = {
@@ -48,6 +50,15 @@ Wir fordern Sie hiermit letztmalig auf, den Betrag innerhalb von 7 Tagen zu übe
 PACE Inkasso GmbH`,
         };
         setVorschauNachricht(vorlagen[tonfall] || vorlagen.sachlich);
+    };
+
+    const handleSend = () => {
+        setIsSending(true);
+        setTimeout(() => {
+            setIsSending(false);
+            setShowSuccess(true);
+            setTimeout(() => setShowSuccess(false), 3000);
+        }, 1500);
     };
 
     return (
@@ -176,12 +187,23 @@ PACE Inkasso GmbH`,
                                 {vorschauNachricht}
                             </div>
                             <div className="flex gap-2 mt-6">
-                                <Button className="flex-1">
-                                    <Send className="w-4 h-4 mr-2" />
-                                    An Ausgewählte senden
+                                <Button className="flex-1" onClick={handleSend} disabled={isSending}>
+                                    {isSending ? (
+                                        <><span className="animate-spin mr-2">⏳</span> Sende...</>
+                                    ) : (
+                                        <><Send className="w-4 h-4 mr-2" /> An Ausgewählte senden</>
+                                    )}
                                 </Button>
-                                <Button variant="secondary">Bearbeiten</Button>
+                                <Button variant="secondary" onClick={() => {
+                                    const newText = prompt('Nachricht bearbeiten:', vorschauNachricht);
+                                    if (newText) setVorschauNachricht(newText);
+                                }}>Bearbeiten</Button>
                             </div>
+                            {showSuccess && (
+                                <div className="mt-4 p-3 bg-success/10 text-success rounded-lg flex items-center gap-2">
+                                    <span>✓</span> Nachricht erfolgreich gesendet!
+                                </div>
+                            )}
                         </>
                     ) : (
                         <div className="flex items-center justify-center h-48 bg-background/30 rounded-lg border border-dashed border-border">

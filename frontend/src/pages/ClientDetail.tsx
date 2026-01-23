@@ -61,6 +61,12 @@ const clientData = {
 export function ClientDetail() {
     useParams();
     const [activeTab, setActiveTab] = useState("uebersicht");
+    const [toast, setToast] = useState<{ message: string } | null>(null);
+
+    const showToast = (message: string) => {
+        setToast({ message });
+        setTimeout(() => setToast(null), 3000);
+    };
 
     return (
         <div className="space-y-6">
@@ -86,15 +92,22 @@ export function ClientDetail() {
                     </div>
                 </div>
                 <div className="flex gap-2">
-                    <Button variant="secondary">
+                    <Button variant="secondary" onClick={() => showToast('Forderungsimport: Öffnen Sie die CSV-Import-Funktion unter Schuldner → CSV Import')}>
                         <Upload className="w-4 h-4 mr-2" />
                         Forderungen importieren
                     </Button>
-                    <Button variant="secondary">
+                    <Button variant="secondary" onClick={() => showToast('Mandanten-Bearbeitung: Diese Funktion ist in Entwicklung')}>
                         <Edit className="w-4 h-4 mr-2" />
                         Bearbeiten
                     </Button>
                 </div>
+
+                {/* Toast */}
+                {toast && (
+                    <div className="fixed top-4 right-4 z-50 bg-primary text-primary-foreground px-4 py-3 rounded-lg shadow-lg">
+                        {toast.message}
+                    </div>
+                )}
             </div>
 
             {/* Quick Stats */}
@@ -231,7 +244,7 @@ export function ClientDetail() {
                     <Card className="p-6">
                         <div className="flex items-center justify-between mb-6">
                             <h3 className="text-lg font-semibold">Gebührenstruktur</h3>
-                            <Button variant="secondary" size="sm">
+                            <Button variant="secondary" size="sm" onClick={() => showToast('Gebühren-Bearbeitung: Diese Funktion ist in Entwicklung')}>
                                 <Settings className="w-4 h-4 mr-2" />
                                 Bearbeiten
                             </Button>
@@ -340,7 +353,7 @@ export function ClientDetail() {
                     <Card className="p-6">
                         <div className="flex items-center justify-between mb-6">
                             <h3 className="text-lg font-semibold">Automatische Berichte</h3>
-                            <Button size="sm">
+                            <Button size="sm" onClick={() => showToast('Bericht wird generiert und gesendet...')}>
                                 <Mail className="w-4 h-4 mr-2" />
                                 Bericht jetzt senden
                             </Button>

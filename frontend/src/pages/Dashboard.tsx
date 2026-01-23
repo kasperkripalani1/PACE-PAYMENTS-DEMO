@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import {
     Users,
     DollarSign,
@@ -112,6 +113,7 @@ const assignedAgents = [
 // formatCurrency moved to lib/config.ts
 
 export function Dashboard() {
+    const navigate = useNavigate();
     // Fetch real data from APIs
     const { data: debts } = useQuery({
         queryKey: ["debts"],
@@ -312,7 +314,10 @@ export function Dashboard() {
                                 Quick Automation
                             </h3>
                             <div className="space-y-3">
-                                <button className="w-full flex items-center gap-3 p-4 rounded-lg bg-muted/50 hover:bg-muted transition-colors text-left">
+                                <button
+                                    className="w-full flex items-center gap-3 p-4 rounded-lg bg-muted/50 hover:bg-muted transition-colors text-left"
+                                    onClick={() => navigate('/dunning')}
+                                >
                                     <div className="p-2 rounded-lg bg-primary/10">
                                         <Play className="w-5 h-5 text-primary" />
                                     </div>
@@ -348,7 +353,7 @@ export function Dashboard() {
                         items={mockActivityItems}
                         title="Activity Feed"
                         showViewAll
-                        onViewAll={() => {/* TODO: Navigate to activity page */}}
+                        onViewAll={() => navigate('/communications')}
                     />
                 </div>
             </div>

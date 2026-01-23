@@ -11,5 +11,4 @@ export { Dunning } from './Dunning';
 export { Negotiations } from './Negotiations';
 export { PaymentAllocation } from './PaymentAllocation';
 export { NewCase } from './NewCase';
-export { Login } from './Login';
 export { NotFound } from './NotFound';

@@ -4,7 +4,6 @@ use axum::{
 };
 use serde::Deserialize;
 use uuid::Uuid;
-use chrono::Utc;
 use crate::{AppState, Result, AppError};
 use crate::models::{Client, CreateClientRequest, ClientWithStats};
 
@@ -16,172 +15,216 @@ pub struct ListClientsQuery {
     pub status: Option<String>,
 }
 
-/// List all clients with optional stats
-/// TODO: Re-enable full SQL queries when database schema is stable
+/// List all clients with stats
 pub async fn list_clients(
-    State(_state): State<AppState>,
+    State(state): State<AppState>,
     Query(query): Query<ListClientsQuery>,
 ) -> Result<Json<Vec<ClientWithStats>>> {
-    let _page = query.page.unwrap_or(1);
-    let _per_page = query.per_page.unwrap_or(20).min(100);
+    let page = query.page.unwrap_or(1);
+    let per_page = query.per_page.unwrap_or(20).min(100);
+    let offset = (page - 1) * per_page;
     
-    // Return mock data for now - will connect to DB when schema is complete
-    let mock_clients = vec![
-        ClientWithStats {
-            client: Client {
-                id: Uuid::new_v4(),
-                company_name: "Sparkasse München".to_string(),
-                display_name: Some("Sparkasse".to_string()),
-                registration_number: Some("HRB 12345".to_string()),
-                tax_id: Some("DE123456789".to_string()),
-                contact_person: Some("Max Mustermann".to_string()),
-                email: "kontakt@sparkasse-muenchen.de".to_string(),
-                phone: Some("+49 89 12345".to_string()),
-                website: Some("https://sparkasse-muenchen.de".to_string()),
-                street: Some("Sendlinger Straße 1".to_string()),
-                postal_code: Some("80331".to_string()),
-                city: Some("München".to_string()),
-                country: "DE".to_string(),
-                logo_url: None,
-                primary_color: Some("#ed1c24".to_string()),
-                secondary_color: None,
-                email_footer: None,
-                letter_header: None,
-                portal_enabled: true,
-                portal_user_id: None,
-                status: "active".to_string(),
-                onboarding_completed: true,
-                onboarded_at: Some(Utc::now()),
-                notes: None,
-                created_at: Utc::now(),
-                updated_at: Utc::now(),
-            },
-            active_cases: 42,
-            total_outstanding: 125000.50,
-            collected_this_month: 15000.00,
-            sla_compliance_rate: 95.5,
-        },
-    ];
+    let clients = sqlx::query_as!(
+        Client,
+        r#"
+        SELECT 
+            id, company_name, display_name, registration_number, tax_id,
+            contact_person, email, phone, website,
+            street, postal_code, city, country,
+            logo_url, primary_color, secondary_color, email_footer, letter_header,
+            portal_enabled, portal_user_id, status, onboarding_completed, onboarded_at,
+            notes, created_at, updated_at
+        FROM clients 
+        WHERE status = COALESCE($1, status)
+        ORDER BY company_name ASC 
+        LIMIT $2 OFFSET $3
+        "#,
+        query.status,
+        per_page,
+        offset
+    )
+    .fetch_all(&state.db)
+    .await?;
     
-    tracing::info!("Listed {} clients", mock_clients.len());
-    Ok(Json(mock_clients))
+    // Get stats for each client
+    let mut clients_with_stats = Vec::new();
+    for client in clients {
+        let stats = sqlx::query!(
+            r#"
+            SELECT 
+                COUNT(*) FILTER (WHERE d.status NOT IN ('paid_in_full', 'written_off')) as "active_cases!",
+                COALESCE(SUM(d.current_amount) FILTER (WHERE d.status NOT IN ('paid_in_full', 'written_off')), 0)::float8 as "total_outstanding!",
+                COALESCE(SUM(d.original_amount - d.current_amount) FILTER (
+                    WHERE d.updated_at >= date_trunc('month', CURRENT_DATE)
+                ), 0)::float8 as "collected_this_month!"
+            FROM debts d
+            WHERE d.client_id = $1
+            "#,
+            client.id
+        )
+        .fetch_one(&state.db)
+        .await?;
+        
+        clients_with_stats.push(ClientWithStats {
+            client,
+            active_cases: stats.active_cases.unwrap_or(0) as i64,
+            total_outstanding: stats.total_outstanding,
+            collected_this_month: stats.collected_this_month,
+            sla_compliance_rate: 95.0, // TODO: Calculate from sla_tracking table
+        });
+    }
+    
+    tracing::info!("Listed {} clients", clients_with_stats.len());
+    Ok(Json(clients_with_stats))
 }
 
 /// Get a specific client by ID
 pub async fn get_client(
-    State(_state): State<AppState>,
+    State(state): State<AppState>,
     Path(id): Path<Uuid>,
 ) -> Result<Json<ClientWithStats>> {
-    // Return mock client for now
+    let client = sqlx::query_as!(
+        Client,
+        r#"
+        SELECT 
+            id, company_name, display_name, registration_number, tax_id,
+            contact_person, email, phone, website,
+            street, postal_code, city, country,
+            logo_url, primary_color, secondary_color, email_footer, letter_header,
+            portal_enabled, portal_user_id, status, onboarding_completed, onboarded_at,
+            notes, created_at, updated_at
+        FROM clients 
+        WHERE id = $1
+        "#,
+        id
+    )
+    .fetch_optional(&state.db)
+    .await?
+    .ok_or_else(|| AppError::NotFound(format!("Client {} not found", id)))?;
+    
+    let stats = sqlx::query!(
+        r#"
+        SELECT 
+            COUNT(*) FILTER (WHERE d.status NOT IN ('paid_in_full', 'written_off')) as "active_cases!",
+            COALESCE(SUM(d.current_amount) FILTER (WHERE d.status NOT IN ('paid_in_full', 'written_off')), 0)::float8 as "total_outstanding!",
+            COALESCE(SUM(d.original_amount - d.current_amount) FILTER (
+                WHERE d.updated_at >= date_trunc('month', CURRENT_DATE)
+            ), 0)::float8 as "collected_this_month!"
+        FROM debts d
+        WHERE d.client_id = $1
+        "#,
+        id
+    )
+    .fetch_one(&state.db)
+    .await?;
+    
     Ok(Json(ClientWithStats {
-        client: Client {
-            id,
-            company_name: "Demo Client".to_string(),
-            display_name: None,
-            registration_number: None,
-            tax_id: None,
-            contact_person: None,
-            email: "demo@example.com".to_string(),
-            phone: None,
-            website: None,
-            street: None,
-            postal_code: None,
-            city: None,
-            country: "DE".to_string(),
-            logo_url: None,
-            primary_color: None,
-            secondary_color: None,
-            email_footer: None,
-            letter_header: None,
-            portal_enabled: false,
-            portal_user_id: None,
-            status: "active".to_string(),
-            onboarding_completed: false,
-            onboarded_at: None,
-            notes: None,
-            created_at: Utc::now(),
-            updated_at: Utc::now(),
-        },
-        active_cases: 0,
-        total_outstanding: 0.0,
-        collected_this_month: 0.0,
-        sla_compliance_rate: 100.0,
+        client,
+        active_cases: stats.active_cases.unwrap_or(0) as i64,
+        total_outstanding: stats.total_outstanding,
+        collected_this_month: stats.collected_this_month,
+        sla_compliance_rate: 95.0,
     }))
 }
 
 /// Create a new client
 pub async fn create_client(
-    State(_state): State<AppState>,
+    State(state): State<AppState>,
     Json(req): Json<CreateClientRequest>,
 ) -> Result<Json<Client>> {
     tracing::info!("Creating client: {}", req.company_name);
     
-    // Return mock created client for now
-    Ok(Json(Client {
-        id: Uuid::new_v4(),
-        company_name: req.company_name,
-        display_name: req.display_name,
-        registration_number: req.registration_number,
-        tax_id: req.tax_id,
-        contact_person: req.contact_person,
-        email: req.email,
-        phone: req.phone,
-        website: req.website,
-        street: req.street,
-        postal_code: req.postal_code,
-        city: req.city,
-        country: req.country.unwrap_or_else(|| "DE".to_string()),
-        logo_url: None,
-        primary_color: None,
-        secondary_color: None,
-        email_footer: None,
-        letter_header: None,
-        portal_enabled: false,
-        portal_user_id: None,
-        status: "active".to_string(),
-        onboarding_completed: false,
-        onboarded_at: None,
-        notes: None,
-        created_at: Utc::now(),
-        updated_at: Utc::now(),
-    }))
+    let client = sqlx::query_as!(
+        Client,
+        r#"
+        INSERT INTO clients (
+            company_name, display_name, registration_number, tax_id,
+            contact_person, email, phone, website,
+            street, postal_code, city, country
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, COALESCE($12, 'DE'))
+        RETURNING 
+            id, company_name, display_name, registration_number, tax_id,
+            contact_person, email, phone, website,
+            street, postal_code, city, country,
+            logo_url, primary_color, secondary_color, email_footer, letter_header,
+            portal_enabled, portal_user_id, status, onboarding_completed, onboarded_at,
+            notes, created_at, updated_at
+        "#,
+        req.company_name,
+        req.display_name,
+        req.registration_number,
+        req.tax_id,
+        req.contact_person,
+        req.email,
+        req.phone,
+        req.website,
+        req.street,
+        req.postal_code,
+        req.city,
+        req.country
+    )
+    .fetch_one(&state.db)
+    .await?;
+    
+    tracing::info!("Created client: {}", client.id);
+    Ok(Json(client))
 }
 
 /// Update a client
 pub async fn update_client(
-    State(_state): State<AppState>,
+    State(state): State<AppState>,
     Path(id): Path<Uuid>,
     Json(req): Json<CreateClientRequest>,
 ) -> Result<Json<Client>> {
-    tracing::info!("Updating client: {}", id);
+    // Check if client exists
+    let existing = sqlx::query!("SELECT id FROM clients WHERE id = $1", id)
+        .fetch_optional(&state.db)
+        .await?
+        .ok_or_else(|| AppError::NotFound(format!("Client {} not found", id)))?;
     
-    // Return mock updated client for now
-    Ok(Json(Client {
-        id,
-        company_name: req.company_name,
-        display_name: req.display_name,
-        registration_number: req.registration_number,
-        tax_id: req.tax_id,
-        contact_person: req.contact_person,
-        email: req.email,
-        phone: req.phone,
-        website: req.website,
-        street: req.street,
-        postal_code: req.postal_code,
-        city: req.city,
-        country: req.country.unwrap_or_else(|| "DE".to_string()),
-        logo_url: None,
-        primary_color: None,
-        secondary_color: None,
-        email_footer: None,
-        letter_header: None,
-        portal_enabled: false,
-        portal_user_id: None,
-        status: "active".to_string(),
-        onboarding_completed: false,
-        onboarded_at: None,
-        notes: None,
-        created_at: Utc::now(),
-        updated_at: Utc::now(),
-    }))
+    let client = sqlx::query_as!(
+        Client,
+        r#"
+        UPDATE clients SET
+            company_name = $2,
+            display_name = $3,
+            registration_number = $4,
+            tax_id = $5,
+            contact_person = $6,
+            email = $7,
+            phone = $8,
+            website = $9,
+            street = $10,
+            postal_code = $11,
+            city = $12,
+            country = COALESCE($13, country)
+        WHERE id = $1
+        RETURNING 
+            id, company_name, display_name, registration_number, tax_id,
+            contact_person, email, phone, website,
+            street, postal_code, city, country,
+            logo_url, primary_color, secondary_color, email_footer, letter_header,
+            portal_enabled, portal_user_id, status, onboarding_completed, onboarded_at,
+            notes, created_at, updated_at
+        "#,
+        existing.id,
+        req.company_name,
+        req.display_name,
+        req.registration_number,
+        req.tax_id,
+        req.contact_person,
+        req.email,
+        req.phone,
+        req.website,
+        req.street,
+        req.postal_code,
+        req.city,
+        req.country
+    )
+    .fetch_one(&state.db)
+    .await?;
+    
+    tracing::info!("Updated client: {}", id);
+    Ok(Json(client))
 }

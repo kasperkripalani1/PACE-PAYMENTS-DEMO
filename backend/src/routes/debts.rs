@@ -2,6 +2,7 @@ use axum::{
     extract::{Path, Query, State},
     Json,
 };
+use bigdecimal::BigDecimal;
 use serde::Deserialize;
 use uuid::Uuid;
 use crate::{AppState, Result, AppError};
@@ -95,7 +96,9 @@ pub async fn create_debt(
         return Err(AppError::NotFound(format!("Debtor {} not found", req.debtor_id)));
     }
     
-    let fees = req.fees.unwrap_or(0.0);
+    let fees = BigDecimal::try_from(req.fees.unwrap_or(0.0)).unwrap_or_default();
+    let original_amount = BigDecimal::try_from(req.original_amount).unwrap_or_default();
+    let interest_rate = req.interest_rate.map(|r| BigDecimal::try_from(r).unwrap_or_default());
     
     let debt = sqlx::query_as!(
         Debt,
@@ -118,12 +121,12 @@ pub async fn create_debt(
         "#,
         req.debtor_id,
         req.creditor_reference,
-        req.original_amount,
+        original_amount,
         req.currency,
         req.debt_date,
         req.due_date,
         req.description,
-        req.interest_rate,
+        interest_rate,
         fees,
         req.assigned_agent_id
     )
@@ -198,12 +201,12 @@ pub async fn update_debt(
             assigned_agent_id, created_at, updated_at
         "#,
         existing.id,
-        req.current_amount,
+        req.current_amount.map(|a| BigDecimal::try_from(a).unwrap_or_default()),
         req.status as Option<DebtStatus>,
         req.due_date,
         req.description,
-        req.interest_rate,
-        req.fees,
+        req.interest_rate.map(|r| BigDecimal::try_from(r).unwrap_or_default()),
+        req.fees.map(|f| BigDecimal::try_from(f).unwrap_or_default()),
         req.assigned_agent_id
     )
     .fetch_one(&state.db)

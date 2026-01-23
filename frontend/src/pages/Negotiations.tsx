@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,9 +15,13 @@ import {
     RefreshCw,
     Smile,
     Paperclip,
+    TrendingUp,
+    TrendingDown,
+    Minus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { api } from "@/api/client";
+import { analyzeSentiment, analyzeMessage, generateMessageSuggestion } from "@/lib/aiAnalysis";
 
 // Types
 interface InboxCase {
@@ -99,6 +103,7 @@ export function Negotiations() {
     const [filter, setFilter] = useState<"all" | "urgent" | "negotiating">("all");
     const [searchQuery, setSearchQuery] = useState("");
     const [draftMessage, setDraftMessage] = useState("");
+    const [showHistory, setShowHistory] = useState(false);
 
     // Fetch inbox cases
     const { data: apiInboxCases = [], isLoading: _isLoadingCases } = useQuery({
@@ -161,6 +166,37 @@ export function Negotiations() {
         setDraftMessage((prev) => prev + offerText);
     };
 
+    const handleRefreshDraft = () => {
+        // Use AI analysis to generate contextual suggestion
+        const lastDebtorMessage = chatMessages.filter(m => m.type === 'debtor').pop();
+        if (lastDebtorMessage) {
+            const analysis = analyzeMessage(lastDebtorMessage.content, debtorProfile.totalDue);
+            setDraftMessage(analysis.suggestedResponse);
+        } else {
+            setDraftMessage(generateMessageSuggestion('hesitant', debtorProfile.totalDue, 'formal'));
+        }
+    };
+
+    // Real-time sentiment analysis on inbox cases
+    const analyzedInboxCases = useMemo(() => {
+        return inboxCases.map((caseItem: InboxCase) => {
+            const analysis = analyzeSentiment(caseItem.lastMessage);
+            return {
+                ...caseItem,
+                analyzedSentiment: analysis.sentiment,
+                sentimentConfidence: analysis.confidence,
+                sentimentKeywords: analysis.keywords,
+            };
+        });
+    }, [inboxCases]);
+
+    // Analyze the last debtor message for intent
+    const lastDebtorMessage = chatMessages.filter(m => m.type === 'debtor').pop();
+    const intentAnalysis = useMemo(() => {
+        if (!lastDebtorMessage) return null;
+        return analyzeMessage(lastDebtorMessage.content, debtorProfile.totalDue);
+    }, [lastDebtorMessage, debtorProfile.totalDue]);
+
     return (
         <div className="h-[calc(100vh-8rem)] flex gap-4">
             {/* Left Sidebar - Inbox */}
@@ -205,7 +241,7 @@ export function Negotiations() {
 
                 {/* Case List */}
                 <div className="flex-1 overflow-y-auto scrollbar-thin">
-                    {inboxCases.map((caseItem: InboxCase) => (
+                    {analyzedInboxCases.map((caseItem) => (
                         <button
                             key={caseItem.id}
                             onClick={() => setSelectedCaseId(caseItem.id)}
@@ -233,10 +269,13 @@ export function Negotiations() {
                                     <p className="text-xs text-muted-foreground line-clamp-2 mb-2">
                                         {caseItem.lastMessage}
                                     </p>
-                                    <div className="flex gap-2">
-                                        <Badge className={cn("text-xs", sentimentConfig[caseItem.sentiment].className)}>
-                                            {sentimentConfig[caseItem.sentiment].label}
+                                    <div className="flex gap-2 items-center">
+                                        <Badge className={cn("text-xs", sentimentConfig[caseItem.analyzedSentiment].className)}>
+                                            {sentimentConfig[caseItem.analyzedSentiment].label}
                                         </Badge>
+                                        <span className="text-xs text-muted-foreground">
+                                            {caseItem.sentimentConfidence}%
+                                        </span>
                                         <Badge variant="outline" className="text-xs">
                                             {caseItem.channel.toUpperCase()}
                                         </Badge>
@@ -259,10 +298,18 @@ export function Negotiations() {
                         </p>
                     </div>
                     <div className="flex items-center gap-2">
-                        <button className="p-2 hover:bg-muted rounded-lg transition-colors">
-                            <Clock className="w-4 h-4 text-muted-foreground" />
+                        <button
+                            className="p-2 hover:bg-muted rounded-lg transition-colors"
+                            onClick={() => setShowHistory(!showHistory)}
+                            title="Case History"
+                        >
+                            <Clock className={cn("w-4 h-4", showHistory ? "text-primary" : "text-muted-foreground")} />
                         </button>
-                        <button className="p-2 hover:bg-muted rounded-lg transition-colors">
+                        <button
+                            className="p-2 hover:bg-muted rounded-lg transition-colors"
+                            onClick={() => alert('Case Options: Escalate, Mark Resolved, Add to Watchlist')}
+                            title="More Options"
+                        >
                             <MoreVertical className="w-4 h-4 text-muted-foreground" />
                         </button>
                     </div>
@@ -305,23 +352,51 @@ export function Negotiations() {
                     ))}
 
                     {/* AI Intent Analysis Card */}
-                    <Card className="p-4 bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
-                        <div className="flex items-start gap-3">
-                            <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/30">
-                                <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                    {intentAnalysis && (
+                        <Card className="p-4 bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
+                            <div className="flex items-start gap-3">
+                                <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/30">
+                                    <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                                </div>
+                                <div className="flex-1">
+                                    <div className="flex items-center justify-between mb-2">
+                                        <h4 className="font-semibold text-sm text-foreground">
+                                            AI INTENT ANALYSIS
+                                        </h4>
+                                        <div className="flex items-center gap-1">
+                                            {intentAnalysis.sentiment.sentiment === 'cooperative' && <TrendingUp className="w-4 h-4 text-emerald-600" />}
+                                            {intentAnalysis.sentiment.sentiment === 'hostile' && <TrendingDown className="w-4 h-4 text-red-600" />}
+                                            {intentAnalysis.sentiment.sentiment === 'hesitant' && <Minus className="w-4 h-4 text-amber-600" />}
+                                            <Badge className={cn("text-xs", sentimentConfig[intentAnalysis.sentiment.sentiment].className)}>
+                                                {sentimentConfig[intentAnalysis.sentiment.sentiment].label} ({intentAnalysis.sentiment.confidence}%)
+                                            </Badge>
+                                        </div>
+                                    </div>
+                                    <p className="text-sm text-muted-foreground mb-2">
+                                        {intentAnalysis.sentiment.sentiment === 'cooperative' && (
+                                            <>Debtor is showing <strong>willingness to cooperate</strong>. Good opportunity to finalize payment arrangements.</>
+                                        )}
+                                        {intentAnalysis.sentiment.sentiment === 'hesitant' && (
+                                            <>Debtor is <strong>uncertain</strong> due to financial constraints. Consider offering flexible payment options.</>
+                                        )}
+                                        {intentAnalysis.sentiment.sentiment === 'hostile' && (
+                                            <>Debtor is <strong>defensive</strong>. Recommend de-escalation and professional tone.</>
+                                        )}
+                                    </p>
+                                    {intentAnalysis.sentiment.keywords.length > 0 && (
+                                        <div className="flex flex-wrap gap-1">
+                                            <span className="text-xs text-muted-foreground">Key signals:</span>
+                                            {intentAnalysis.sentiment.keywords.slice(0, 5).map((keyword, i) => (
+                                                <Badge key={i} variant="outline" className="text-xs">
+                                                    {keyword}
+                                                </Badge>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
                             </div>
-                            <div>
-                                <h4 className="font-semibold text-sm text-foreground mb-1">
-                                    AI INTENT ANALYSIS
-                                </h4>
-                                <p className="text-sm text-muted-foreground">
-                                    Debtor is proposing a <strong>counter-offer</strong> due to financial hardship.
-                                    Sentiment is honest but hesitant. Recommend extending term to 12 months to meet
-                                    their $200 target.
-                                </p>
-                            </div>
-                        </div>
-                    </Card>
+                        </Card>
+                    )}
 
                     {/* Suggested Draft */}
                     <div className="space-y-2">
@@ -335,13 +410,25 @@ export function Negotiations() {
                                 className="w-full bg-transparent text-sm text-foreground resize-none focus:outline-none min-h-[100px]"
                             />
                             <div className="flex items-center justify-end gap-2 mt-3 pt-3 border-t border-border">
-                                <button className="p-2 hover:bg-muted rounded-lg transition-colors">
+                                <button
+                                    className="p-2 hover:bg-muted rounded-lg transition-colors"
+                                    onClick={handleRefreshDraft}
+                                    title="Generate new suggestion"
+                                >
                                     <RefreshCw className="w-4 h-4 text-muted-foreground" />
                                 </button>
-                                <button className="p-2 hover:bg-muted rounded-lg transition-colors">
+                                <button
+                                    className="p-2 hover:bg-muted rounded-lg transition-colors"
+                                    onClick={() => setDraftMessage(prev => prev + ' 😊')}
+                                    title="Add emoji"
+                                >
                                     <Smile className="w-4 h-4 text-muted-foreground" />
                                 </button>
-                                <button className="p-2 hover:bg-muted rounded-lg transition-colors">
+                                <button
+                                    className="p-2 hover:bg-muted rounded-lg transition-colors"
+                                    onClick={() => alert('File attachment: Select a document to attach to this message')}
+                                    title="Attach file"
+                                >
                                     <Paperclip className="w-4 h-4 text-muted-foreground" />
                                 </button>
                             </div>

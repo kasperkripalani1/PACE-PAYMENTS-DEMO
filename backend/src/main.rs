@@ -5,7 +5,7 @@ use axum::{
     routing::{get, post, put, delete},
     Router,
 };
-use http::HeaderValue;
+use axum::http::HeaderValue;
 use tower_http::cors::{CorsLayer, Any};
 use tower_http::trace::TraceLayer;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
@@ -114,7 +114,9 @@ fn api_routes(state: AppState) -> Router<AppState> {
         .route("/ai/send-message/:debtor_id", post(routes::ai::send_message))
         // Communication routes
         .route("/communications", get(routes::communications::list_communications))
-        .route("/communications/:debtor_id", get(routes::communications::get_debtor_communications))
+        .route("/communications", post(routes::communications::create_communication))
+        .route("/communications/:id", get(routes::communications::get_communication))
+        .route("/communications/debtor/:debtor_id", get(routes::communications::get_debtor_communications))
         // Dunning routes
         .route("/dunning/runs", get(routes::dunning::list_dunning_runs))
         .route("/dunning/runs", post(routes::dunning::start_dunning_run))
