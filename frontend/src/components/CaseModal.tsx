@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -46,6 +46,23 @@ export function CaseModal({ isOpen, onClose, caseData }: CaseModalProps) {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    // Handle Escape key
+    useEffect(() => {
+        const handleEscape = (e: KeyboardEvent) => {
+            if (e.key === "Escape") {
+                onClose();
+            }
+        };
+
+        if (isOpen) {
+            document.addEventListener("keydown", handleEscape);
+        }
+
+        return () => {
+            document.removeEventListener("keydown", handleEscape);
+        };
+    }, [isOpen, onClose]);
+
     if (!isOpen) return null;
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -58,6 +75,7 @@ export function CaseModal({ isOpen, onClose, caseData }: CaseModalProps) {
                 // Update existing case
                 await api.updateDebt(caseData.id, {
                     creditor_reference: formData.aktenzeichen,
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     status: formData.status as any,
                     current_amount: parseFloat(formData.forderung) || 0,
                 });
@@ -81,7 +99,12 @@ export function CaseModal({ isOpen, onClose, caseData }: CaseModalProps) {
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div
+            className="fixed inset-0 z-50 flex items-center justify-center"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="case-modal-title"
+        >
             {/* Backdrop */}
             <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
 
@@ -89,10 +112,10 @@ export function CaseModal({ isOpen, onClose, caseData }: CaseModalProps) {
             <div className="relative bg-card border border-border rounded-lg shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
                 {/* Header */}
                 <div className="flex items-center justify-between p-6 border-b border-border">
-                    <h2 className="text-xl font-semibold text-foreground">
+                    <h2 id="case-modal-title" className="text-xl font-semibold text-foreground">
                         {isEdit ? "Fall bearbeiten" : "Neuer Fall"}
                     </h2>
-                    <Button variant="ghost" size="sm" onClick={onClose}>
+                    <Button variant="ghost" size="sm" onClick={onClose} aria-label="Schließen">
                         <X className="w-4 h-4" />
                     </Button>
                 </div>
@@ -104,17 +127,18 @@ export function CaseModal({ isOpen, onClose, caseData }: CaseModalProps) {
                         <h3 className="text-sm font-medium text-muted-foreground mb-3">Falldaten</h3>
                         <div className="grid gap-4 md:grid-cols-2">
                             <div>
-                                <label className="text-sm font-medium text-foreground mb-1 block">Aktenzeichen</label>
+                                <label htmlFor="case-aktenzeichen" className="text-sm font-medium text-foreground mb-1 block">Aktenzeichen</label>
                                 <Input
+                                    id="case-aktenzeichen"
                                     value={formData.aktenzeichen}
                                     onChange={(e) => setFormData({ ...formData, aktenzeichen: e.target.value })}
                                     placeholder="INK-2024-XXX"
                                 />
                             </div>
                             <div>
-                                <label className="text-sm font-medium text-foreground mb-1 block">Status</label>
+                                <label htmlFor="case-status" className="text-sm font-medium text-foreground mb-1 block">Status</label>
                                 <Select value={formData.status} onValueChange={(v) => setFormData({ ...formData, status: v })}>
-                                    <SelectTrigger>
+                                    <SelectTrigger id="case-status">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -129,16 +153,18 @@ export function CaseModal({ isOpen, onClose, caseData }: CaseModalProps) {
                                 </Select>
                             </div>
                             <div>
-                                <label className="text-sm font-medium text-foreground mb-1 block">Gläubiger</label>
+                                <label htmlFor="case-glaeubiger" className="text-sm font-medium text-foreground mb-1 block">Gläubiger</label>
                                 <Input
+                                    id="case-glaeubiger"
                                     value={formData.glaeubiger}
                                     onChange={(e) => setFormData({ ...formData, glaeubiger: e.target.value })}
                                     placeholder="Firmenname"
                                 />
                             </div>
                             <div>
-                                <label className="text-sm font-medium text-foreground mb-1 block">Forderung (€)</label>
+                                <label htmlFor="case-forderung" className="text-sm font-medium text-foreground mb-1 block">Forderung (€)</label>
                                 <Input
+                                    id="case-forderung"
                                     type="number"
                                     step="0.01"
                                     value={formData.forderung}
@@ -154,16 +180,18 @@ export function CaseModal({ isOpen, onClose, caseData }: CaseModalProps) {
                         <h3 className="text-sm font-medium text-muted-foreground mb-3">Schuldnerdaten</h3>
                         <div className="grid gap-4 md:grid-cols-2">
                             <div className="md:col-span-2">
-                                <label className="text-sm font-medium text-foreground mb-1 block">Name</label>
+                                <label htmlFor="case-schuldnerName" className="text-sm font-medium text-foreground mb-1 block">Name</label>
                                 <Input
+                                    id="case-schuldnerName"
                                     value={formData.schuldnerName}
                                     onChange={(e) => setFormData({ ...formData, schuldnerName: e.target.value })}
                                     placeholder="Vor- und Nachname"
                                 />
                             </div>
                             <div>
-                                <label className="text-sm font-medium text-foreground mb-1 block">E-Mail</label>
+                                <label htmlFor="case-schuldnerEmail" className="text-sm font-medium text-foreground mb-1 block">E-Mail</label>
                                 <Input
+                                    id="case-schuldnerEmail"
                                     type="email"
                                     value={formData.schuldnerEmail}
                                     onChange={(e) => setFormData({ ...formData, schuldnerEmail: e.target.value })}
@@ -171,16 +199,18 @@ export function CaseModal({ isOpen, onClose, caseData }: CaseModalProps) {
                                 />
                             </div>
                             <div>
-                                <label className="text-sm font-medium text-foreground mb-1 block">Telefon</label>
+                                <label htmlFor="case-schuldnerTelefon" className="text-sm font-medium text-foreground mb-1 block">Telefon</label>
                                 <Input
+                                    id="case-schuldnerTelefon"
                                     value={formData.schuldnerTelefon}
                                     onChange={(e) => setFormData({ ...formData, schuldnerTelefon: e.target.value })}
                                     placeholder="+49 ..."
                                 />
                             </div>
                             <div className="md:col-span-2">
-                                <label className="text-sm font-medium text-foreground mb-1 block">Adresse</label>
+                                <label htmlFor="case-schuldnerAdresse" className="text-sm font-medium text-foreground mb-1 block">Adresse</label>
                                 <Input
+                                    id="case-schuldnerAdresse"
                                     value={formData.schuldnerAdresse}
                                     onChange={(e) => setFormData({ ...formData, schuldnerAdresse: e.target.value })}
                                     placeholder="Straße, PLZ Ort"
