@@ -82,6 +82,34 @@ const eventConfig: Record<
     },
 };
 
+const formatTimestamp = (timestamp: string) => {
+    const date = new Date(timestamp);
+    return date.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+    });
+};
+
+const formatDate = (timestamp: string) => {
+    const date = new Date(timestamp);
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    if (date.toDateString() === today.toDateString()) {
+        return "TODAY";
+    } else if (date.toDateString() === yesterday.toDateString()) {
+        return "YESTERDAY";
+    } else {
+        return date.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+        }).toUpperCase();
+    }
+};
+
 export interface AuditTrailProps extends React.HTMLAttributes<HTMLDivElement> {
     events: AuditTrailEvent[];
     title?: string;
@@ -89,60 +117,34 @@ export interface AuditTrailProps extends React.HTMLAttributes<HTMLDivElement> {
     onFilterChange?: (filter: string) => void;
 }
 
-const AuditTrail = React.forwardRef<HTMLDivElement, AuditTrailProps>(
-    (
-        {
-            className,
-            events,
-            title = "Audit Trail",
-            filterOptions = ["All Activity", "Notes", "Emails", "Calls", "Payments"],
-            onFilterChange,
-            ...props
-        },
-        ref
-    ) => {
-        const [filter, setFilter] = React.useState("All Activity");
+const AuditTrail = React.memo(
+    React.forwardRef<HTMLDivElement, AuditTrailProps>(
+        (
+            {
+                className,
+                events,
+                title = "Audit Trail",
+                filterOptions = ["All Activity", "Notes", "Emails", "Calls", "Payments"],
+                onFilterChange,
+                ...props
+            },
+            ref
+        ) => {
+            const [filter, setFilter] = React.useState("All Activity");
 
-        const formatTimestamp = (timestamp: string) => {
-            const date = new Date(timestamp);
-            return date.toLocaleTimeString("en-US", {
-                hour: "numeric",
-                minute: "2-digit",
-                hour12: true,
-            });
-        };
+            // Group events by date
+            // Bolt: Memoized to prevent O(N) recalculation on every render
+            const groupedEvents = React.useMemo(() => events.reduce((acc, event) => {
+                const dateKey = formatDate(event.timestamp);
+                if (!acc[dateKey]) {
+                    acc[dateKey] = [];
+                }
+                acc[dateKey].push(event);
+                return acc;
+            }, {} as Record<string, AuditTrailEvent[]>), [events]);
 
-        const formatDate = (timestamp: string) => {
-            const date = new Date(timestamp);
-            const today = new Date();
-            const yesterday = new Date(today);
-            yesterday.setDate(yesterday.getDate() - 1);
-
-            if (date.toDateString() === today.toDateString()) {
-                return "TODAY";
-            } else if (date.toDateString() === yesterday.toDateString()) {
-                return "YESTERDAY";
-            } else {
-                return date.toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                }).toUpperCase();
-            }
-        };
-
-        // Group events by date
-        const groupedEvents = events.reduce((acc, event) => {
-            const dateKey = formatDate(event.timestamp);
-            if (!acc[dateKey]) {
-                acc[dateKey] = [];
-            }
-            acc[dateKey].push(event);
-            return acc;
-        }, {} as Record<string, AuditTrailEvent[]>);
-
-        return (
-            <Card ref={ref} className={cn("p-6", className)} {...props}>
+            return (
+                <Card ref={ref} className={cn("p-6", className)} {...props}>
                 <div className="flex items-center justify-between mb-6">
                     <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
                         <span className="text-muted-foreground">⏱</span>
@@ -332,7 +334,7 @@ const AuditTrail = React.forwardRef<HTMLDivElement, AuditTrailProps>(
                 </div>
             </Card>
         );
-    }
+    })
 );
 AuditTrail.displayName = "AuditTrail";
 
