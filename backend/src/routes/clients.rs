@@ -29,10 +29,14 @@ pub async fn list_clients(
         r#"
         SELECT 
             id, company_name, display_name, registration_number, tax_id,
-            contact_person, email, phone, website,
-            street, postal_code, city, country,
+            contact_person, 
+            COALESCE(email, '') as "email!", phone, website,
+            street, postal_code, city, 
+            COALESCE(country, 'DE') as "country!",
             logo_url, primary_color, secondary_color, email_footer, letter_header,
-            portal_enabled, portal_user_id, status, onboarding_completed, onboarded_at,
+            COALESCE(portal_enabled, false) as "portal_enabled!", portal_user_id, 
+            COALESCE(status, 'active') as "status!", 
+            COALESCE(onboarding_completed, false) as "onboarding_completed!", onboarded_at,
             notes, created_at, updated_at
         FROM clients 
         WHERE status = COALESCE($1, status)
@@ -67,7 +71,7 @@ pub async fn list_clients(
         
         clients_with_stats.push(ClientWithStats {
             client,
-            active_cases: stats.active_cases.unwrap_or(0) as i64,
+            active_cases: stats.active_cases,
             total_outstanding: stats.total_outstanding,
             collected_this_month: stats.collected_this_month,
             sla_compliance_rate: 95.0, // TODO: Calculate from sla_tracking table
@@ -88,10 +92,14 @@ pub async fn get_client(
         r#"
         SELECT 
             id, company_name, display_name, registration_number, tax_id,
-            contact_person, email, phone, website,
-            street, postal_code, city, country,
+            contact_person, 
+            COALESCE(email, '') as "email!", phone, website,
+            street, postal_code, city, 
+            COALESCE(country, 'DE') as "country!",
             logo_url, primary_color, secondary_color, email_footer, letter_header,
-            portal_enabled, portal_user_id, status, onboarding_completed, onboarded_at,
+            COALESCE(portal_enabled, false) as "portal_enabled!", portal_user_id, 
+            COALESCE(status, 'active') as "status!", 
+            COALESCE(onboarding_completed, false) as "onboarding_completed!", onboarded_at,
             notes, created_at, updated_at
         FROM clients 
         WHERE id = $1
@@ -120,7 +128,7 @@ pub async fn get_client(
     
     Ok(Json(ClientWithStats {
         client,
-        active_cases: stats.active_cases.unwrap_or(0) as i64,
+        active_cases: stats.active_cases,
         total_outstanding: stats.total_outstanding,
         collected_this_month: stats.collected_this_month,
         sla_compliance_rate: 95.0,
@@ -145,10 +153,14 @@ pub async fn create_client(
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, COALESCE($12, 'DE'))
         RETURNING 
             id, company_name, display_name, registration_number, tax_id,
-            contact_person, email, phone, website,
-            street, postal_code, city, country,
+            contact_person, 
+            COALESCE(email, '') as "email!", phone, website,
+            street, postal_code, city, 
+            COALESCE(country, 'DE') as "country!",
             logo_url, primary_color, secondary_color, email_footer, letter_header,
-            portal_enabled, portal_user_id, status, onboarding_completed, onboarded_at,
+            COALESCE(portal_enabled, false) as "portal_enabled!", portal_user_id, 
+            COALESCE(status, 'active') as "status!", 
+            COALESCE(onboarding_completed, false) as "onboarding_completed!", onboarded_at,
             notes, created_at, updated_at
         "#,
         req.company_name,
@@ -202,10 +214,14 @@ pub async fn update_client(
         WHERE id = $1
         RETURNING 
             id, company_name, display_name, registration_number, tax_id,
-            contact_person, email, phone, website,
-            street, postal_code, city, country,
+            contact_person, 
+            COALESCE(email, '') as "email!", phone, website,
+            street, postal_code, city, 
+            COALESCE(country, 'DE') as "country!",
             logo_url, primary_color, secondary_color, email_footer, letter_header,
-            portal_enabled, portal_user_id, status, onboarding_completed, onboarded_at,
+            COALESCE(portal_enabled, false) as "portal_enabled!", portal_user_id, 
+            COALESCE(status, 'active') as "status!", 
+            COALESCE(onboarding_completed, false) as "onboarding_completed!", onboarded_at,
             notes, created_at, updated_at
         "#,
         existing.id,
