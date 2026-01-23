@@ -33,7 +33,6 @@ pub struct CreateUserRequest {
     pub password: String,
     #[validate(length(min = 1))]
     pub name: String,
-    pub role: Option<UserRole>,
 }
 
 #[derive(Debug, Deserialize, Validate)]
