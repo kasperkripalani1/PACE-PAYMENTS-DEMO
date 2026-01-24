@@ -21,39 +21,113 @@ export interface InternalNotesChatProps extends React.HTMLAttributes<HTMLDivElem
     title?: string;
 }
 
+const formatTimestamp = (timestamp: string) => {
+    const date = new Date(timestamp);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffDays === 0) {
+        return date.toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true,
+        });
+    } else if (diffDays === 1) {
+        return "Yesterday";
+    } else if (diffDays < 7) {
+        return `${diffDays} days ago`;
+    } else {
+        return date.toLocaleDateString();
+    }
+};
+
+interface MessageListProps {
+    messages: NoteMessage[];
+}
+
+const MessageList = React.memo(({ messages }: MessageListProps) => {
+    const messagesEndRef = React.useRef<HTMLDivElement>(null);
+
+    const scrollToBottom = () => {
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    };
+
+    React.useEffect(() => {
+        scrollToBottom();
+    }, [messages]);
+
+    return (
+        <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-thin">
+            {messages.map((message) => (
+                <div
+                    key={message.id}
+                    className={cn(
+                        "flex gap-2",
+                        message.author.isCurrentUser && "flex-row-reverse"
+                    )}
+                >
+                    {!message.author.isCurrentUser && (
+                        <Avatar
+                            src={message.author.avatar}
+                            alt={message.author.name}
+                            size="sm"
+                            className="flex-shrink-0"
+                        />
+                    )}
+                    <div
+                        className={cn(
+                            "max-w-[80%]",
+                            message.author.isCurrentUser && "text-right"
+                        )}
+                    >
+                        <div className="flex items-center gap-2 mb-1">
+                            {!message.author.isCurrentUser && (
+                                <span className="text-xs font-medium text-foreground">
+                                    {message.author.name}
+                                </span>
+                            )}
+                            {message.author.isCurrentUser && (
+                                <span className="text-xs font-medium text-primary ml-auto">
+                                    You
+                                </span>
+                            )}
+                        </div>
+                        <div
+                            className={cn(
+                                "rounded-lg px-3 py-2 text-sm",
+                                message.author.isCurrentUser
+                                    ? "bg-primary text-primary-foreground ml-auto"
+                                    : "bg-muted text-foreground"
+
+                            )}
+                        >
+                            {message.content}
+                        </div>
+                        <span className="text-xs text-muted-foreground mt-1 block">
+                            {formatTimestamp(message.timestamp)}
+                        </span>
+                    </div>
+                </div>
+            ))}
+            <div ref={messagesEndRef} />
+
+            {messages.length === 0 && (
+                <div className="flex flex-col items-center justify-center h-32 text-center">
+                    <span className="text-3xl mb-2">💬</span>
+                    <p className="text-sm text-muted-foreground">
+                        End of message history
+                    </p>
+                </div>
+            )}
+        </div>
+    );
+});
+MessageList.displayName = "MessageList";
+
 const InternalNotesChat = React.forwardRef<HTMLDivElement, InternalNotesChatProps>(
     ({ className, messages, onSendMessage, title = "Internal Notes", ...props }, ref) => {
         const [newMessage, setNewMessage] = React.useState("");
-        const messagesEndRef = React.useRef<HTMLDivElement>(null);
-
-        const scrollToBottom = () => {
-            messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-        };
-
-        React.useEffect(() => {
-            scrollToBottom();
-        }, [messages]);
-
-        const formatTimestamp = (timestamp: string) => {
-            const date = new Date(timestamp);
-            const now = new Date();
-            const diffMs = now.getTime() - date.getTime();
-            const diffDays = Math.floor(diffMs / 86400000);
-
-            if (diffDays === 0) {
-                return date.toLocaleTimeString("en-US", {
-                    hour: "numeric",
-                    minute: "2-digit",
-                    hour12: true,
-                });
-            } else if (diffDays === 1) {
-                return "Yesterday";
-            } else if (diffDays < 7) {
-                return `${diffDays} days ago`;
-            } else {
-                return date.toLocaleDateString();
-            }
-        };
 
         const handleSubmit = (e: React.FormEvent) => {
             e.preventDefault();
@@ -73,69 +147,9 @@ const InternalNotesChat = React.forwardRef<HTMLDivElement, InternalNotesChatProp
                     </h3>
                 </div>
 
-                {/* Messages */}
-                <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-thin">
-                    {messages.map((message) => (
-                        <div
-                            key={message.id}
-                            className={cn(
-                                "flex gap-2",
-                                message.author.isCurrentUser && "flex-row-reverse"
-                            )}
-                        >
-                            {!message.author.isCurrentUser && (
-                                <Avatar
-                                    src={message.author.avatar}
-                                    alt={message.author.name}
-                                    size="sm"
-                                    className="flex-shrink-0"
-                                />
-                            )}
-                            <div
-                                className={cn(
-                                    "max-w-[80%]",
-                                    message.author.isCurrentUser && "text-right"
-                                )}
-                            >
-                                <div className="flex items-center gap-2 mb-1">
-                                    {!message.author.isCurrentUser && (
-                                        <span className="text-xs font-medium text-foreground">
-                                            {message.author.name}
-                                        </span>
-                                    )}
-                                    {message.author.isCurrentUser && (
-                                        <span className="text-xs font-medium text-primary ml-auto">
-                                            You
-                                        </span>
-                                    )}
-                                </div>
-                                <div
-                                    className={cn(
-                                        "rounded-lg px-3 py-2 text-sm",
-                                        message.author.isCurrentUser
-                                            ? "bg-primary text-primary-foreground ml-auto"
-                                            : "bg-muted text-foreground"
-                                    )}
-                                >
-                                    {message.content}
-                                </div>
-                                <span className="text-xs text-muted-foreground mt-1 block">
-                                    {formatTimestamp(message.timestamp)}
-                                </span>
-                            </div>
-                        </div>
-                    ))}
-                    <div ref={messagesEndRef} />
-
-                    {messages.length === 0 && (
-                        <div className="flex flex-col items-center justify-center h-32 text-center">
-                            <span className="text-3xl mb-2">💬</span>
-                            <p className="text-sm text-muted-foreground">
-                                End of message history
-                            </p>
-                        </div>
-                    )}
-                </div>
+                {/* Messages (Memoized) */}
+                {/* BOLT: Memoized list to prevent re-renders on input typing */}
+                <MessageList messages={messages} />
 
                 {/* Input */}
                 <form onSubmit={handleSubmit} className="p-4 border-t border-border">
