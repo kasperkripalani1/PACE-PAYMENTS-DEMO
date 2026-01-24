@@ -68,7 +68,9 @@ const InternalNotesChat = React.forwardRef<HTMLDivElement, InternalNotesChatProp
                 {/* Header */}
                 <div className="p-4 border-b border-border">
                     <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                        <span className="text-muted-foreground">💬</span>
+                        <span className="text-muted-foreground" aria-hidden="true">
+                            💬
+                        </span>
                         {title}
                     </h3>
                 </div>
@@ -129,7 +131,9 @@ const InternalNotesChat = React.forwardRef<HTMLDivElement, InternalNotesChatProp
 
                     {messages.length === 0 && (
                         <div className="flex flex-col items-center justify-center h-32 text-center">
-                            <span className="text-3xl mb-2">💬</span>
+                            <span className="text-3xl mb-2" aria-hidden="true">
+                                💬
+                            </span>
                             <p className="text-sm text-muted-foreground">
                                 End of message history
                             </p>
@@ -142,6 +146,7 @@ const InternalNotesChat = React.forwardRef<HTMLDivElement, InternalNotesChatProp
                     <div className="flex items-center gap-2">
                         <input
                             type="text"
+                            aria-label="Type a note"
                             value={newMessage}
                             onChange={(e) => setNewMessage(e.target.value)}
                             placeholder="Type a note... @mention"
@@ -149,10 +154,11 @@ const InternalNotesChat = React.forwardRef<HTMLDivElement, InternalNotesChatProp
                         />
                         <button
                             type="submit"
+                            aria-label="Send message"
                             disabled={!newMessage.trim()}
                             className="p-2.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            <Send className="w-4 h-4" />
+                            <Send className="w-4 h-4" aria-hidden="true" />
                         </button>
                     </div>
                 </form>
