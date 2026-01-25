@@ -7,3 +7,8 @@
 **Vulnerability:** The RateLimiter struct and logic existed in the codebase but were not applied to any routes, leaving authentication endpoints vulnerable to brute force attacks.
 **Learning:** Existence of security code (middleware, helpers) does not imply it is active. Always verify the wiring in the main application entry point.
 **Prevention:** Use integration tests that specifically test for the presence of security controls (e.g., verifying 429 Too Many Requests responses).
+
+## 2024-05-23 - Missing Input Validation in Auth
+**Vulnerability:** The `login` and `register` endpoints accepted JSON payloads but did not execute the validation rules defined on the DTOs (Data Transfer Objects). This could allow invalid data (e.g., short passwords, invalid emails) to be processed.
+**Learning:** `axum::Json` extractor does not automatically trigger `validator::Validate`. It requires manual invocation or a custom extractor.
+**Prevention:** Introduced a `ValidatedJson<T>` extractor that automatically runs validation on the deserialized struct and rejects the request if validation fails. Used this extractor in critical auth endpoints.
