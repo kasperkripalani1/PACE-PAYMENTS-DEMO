@@ -18,6 +18,7 @@ import {
   NewCase,
   NotFound,
 } from "./pages";
+import { Login } from "./pages/Login";
 import ErrorBoundary from "./components/ErrorBoundary";
 import "./index.css";
 
@@ -37,6 +38,7 @@ function App() {
         <QueryClientProvider client={queryClient}>
           <BrowserRouter>
             <Routes>
+              <Route path="/login" element={<Login />} />
               <Route path="/" element={<Layout />}>
                 <Route index element={<Dashboard />} />
                 <Route path="cases" element={<Debtors />} />
