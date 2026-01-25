@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
     Users,
@@ -31,8 +31,9 @@ import { generateCSV, downloadCSV, generateFilenameWithDate } from "@/lib/csvExp
 
 // TypeScript interface for recharts Legend entry
 interface LegendEntry {
-    payload: {
-        value: number;
+    payload?: {
+        value?: number;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         [key: string]: any;
     };
 }
@@ -123,25 +124,50 @@ export function Dashboard() {
     });
 
     // Calculate metrics from API data or use defaults from config
-    const hasApiData = debts && debts.length > 0;
+    // ⚡ Bolt: Memoize metrics to prevent O(N) recalculation on every render
+    const metrics = useMemo(() => {
+        const hasApiData = debts && debts.length > 0;
 
-    const totalOutstanding = hasApiData
-        ? debts.reduce((sum, d) => sum + d.current_amount, 0)
-        : DASHBOARD_CONFIG.defaultMetrics.totalOutstanding;
+        const totalOutstanding = hasApiData
+            ? debts.reduce((sum, d) => sum + d.current_amount, 0)
+            : DASHBOARD_CONFIG.defaultMetrics.totalOutstanding;
 
-    const totalOriginal = hasApiData
-        ? debts.reduce((sum, d) => sum + d.original_amount, 0)
-        : DASHBOARD_CONFIG.defaultMetrics.totalOriginal;
+        const totalOriginal = hasApiData
+            ? debts.reduce((sum, d) => sum + d.original_amount, 0)
+            : DASHBOARD_CONFIG.defaultMetrics.totalOriginal;
 
-    const collectionRate = totalOriginal > 0
-        ? Math.round(((totalOriginal - totalOutstanding) / totalOriginal) * 100)
-        : 68;
+        const collectionRate = totalOriginal > 0
+            ? Math.round(((totalOriginal - totalOutstanding) / totalOriginal) * 100)
+            : 68;
 
-    const activeCases = hasApiData
-        ? debts.filter((d) => !["paid_in_full", "written_off"].includes(d.status)).length
-        : DASHBOARD_CONFIG.defaultMetrics.activeCases;
+        const activeCases = hasApiData
+            ? debts.filter((d) => !["paid_in_full", "written_off"].includes(d.status)).length
+            : DASHBOARD_CONFIG.defaultMetrics.activeCases;
 
-    const totalCases = hasApiData ? debts.length : DASHBOARD_CONFIG.defaultMetrics.totalCases;
+        const totalCases = hasApiData ? debts.length : DASHBOARD_CONFIG.defaultMetrics.totalCases;
+
+        return {
+            hasApiData,
+            totalOutstanding,
+            totalOriginal,
+            collectionRate,
+            activeCases,
+            totalCases
+        };
+    }, [debts]);
+
+    const {
+        hasApiData,
+        totalOutstanding,
+        collectionRate,
+        activeCases,
+        totalCases
+    } = metrics;
+
+    // ⚡ Bolt: Memoize navigation handler to prevent ActivityFeed re-renders
+    const handleViewAllActivity = useCallback(() => {
+        navigate('/communications');
+    }, [navigate]);
 
     // Export Monthly Report handler with useCallback for performance
     const handleExportMonthlyReport = useCallback(() => {
@@ -295,7 +321,7 @@ export function Dashboard() {
                                             verticalAlign="middle"
                                             formatter={(value, entry: LegendEntry) => (
                                                 <span className="text-sm text-foreground">
-                                                    {value} <span className="text-muted-foreground">{entry.payload.value}%</span>
+                                                    {value} <span className="text-muted-foreground">{entry.payload?.value}%</span>
                                                 </span>
                                             )}
                                         />
@@ -353,7 +379,7 @@ export function Dashboard() {
                         items={mockActivityItems}
                         title="Activity Feed"
                         showViewAll
-                        onViewAll={() => navigate('/communications')}
+                        onViewAll={handleViewAllActivity}
                     />
                 </div>
             </div>
