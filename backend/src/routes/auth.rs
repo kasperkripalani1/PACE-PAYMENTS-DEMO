@@ -14,7 +14,7 @@ pub async fn login(
     tracing::info!("Login attempt for: {}", req.email);
     
     // Find user by email
-    let user = sqlx::query_as!(
+    let user_option = sqlx::query_as!(
         User,
         r#"
         SELECT 
@@ -27,16 +27,23 @@ pub async fn login(
         req.email
     )
     .fetch_optional(&state.db)
-    .await?
-    .ok_or(AppError::Unauthorized)?;
+    .await?;
     
-    // Verify password
+    // Verify password (always perform verification to prevent timing attacks)
+    // If user not found, use dummy hash from state to simulate verification time
+    let password_hash = user_option
+        .as_ref()
+        .map(|u| u.password_hash.as_str())
+        .unwrap_or(&state.dummy_hash);
+
     let auth_service = AuthService::new((*state.config).clone());
-    let valid = auth_service.verify_password(&req.password, &user.password_hash)?;
+    let valid = auth_service.verify_password(&req.password, password_hash)?;
     
-    if !valid {
+    if !valid || user_option.is_none() {
         return Err(AppError::Unauthorized);
     }
+
+    let user = user_option.unwrap();
     
     // Generate tokens
     let access_token = auth_service.generate_access_token(&user)?;

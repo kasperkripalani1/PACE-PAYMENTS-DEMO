@@ -24,6 +24,7 @@ pub struct AppState {
     pub config: Arc<config::Config>,
     pub db: sqlx::PgPool,
     pub rate_limiter: middleware::rate_limit::RateLimiter,
+    pub dummy_hash: String,
 }
 
 #[tokio::main]
@@ -57,10 +58,16 @@ async fn main() -> anyhow::Result<()> {
         .expect("Failed to run migrations");
     tracing::info!("Database migrations completed");
 
+    // Generate dummy hash for preventing user enumeration timing attacks
+    let auth_service = services::auth_service::AuthService::new(config.clone());
+    let dummy_hash = auth_service.hash_password("dummy_password")
+        .expect("Failed to generate dummy hash");
+
     let state = AppState {
         config: Arc::new(config.clone()),
         db: db_pool,
         rate_limiter: middleware::rate_limit::RateLimiter::default(),
+        dummy_hash,
     };
 
     // Build CORS layer
