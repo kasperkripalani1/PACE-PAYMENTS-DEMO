@@ -89,13 +89,24 @@ export interface AuditTrailProps extends React.HTMLAttributes<HTMLDivElement> {
     onFilterChange?: (filter: string) => void;
 }
 
+// BOLT: Reusable formatter to avoid creating new Intl instances on every render
+const timeFormatter = new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+});
+
 const formatTimestamp = (timestamp: string) => {
-    const date = new Date(timestamp);
-    return date.toLocaleTimeString("en-US", {
-        hour: "numeric",
-        minute: "2-digit",
-        hour12: true,
-    });
+    return timeFormatter.format(new Date(timestamp));
+};
+
+const filterMap: Record<string, AuditTrailEvent["type"]> = {
+    "Notes": "note",
+    "Emails": "email",
+    "Calls": "call",
+    "Payments": "payment",
+    "Documents": "document",
+    "System": "system"
 };
 
 const AuditTrail = React.forwardRef<HTMLDivElement, AuditTrailProps>(
@@ -142,6 +153,13 @@ const AuditTrail = React.forwardRef<HTMLDivElement, AuditTrailProps>(
             };
 
             return events.reduce((acc, event) => {
+                // BOLT: Filter events before grouping to reduce rendered items
+                // This makes the filter UI functional and improves performance
+                const activeFilterType = filterMap[filter];
+                if (filter !== "All Activity" && activeFilterType && event.type !== activeFilterType) {
+                    return acc;
+                }
+
                 const dateKey = getDateFormat(event.timestamp);
                 if (!acc[dateKey]) {
                     acc[dateKey] = [];
@@ -149,7 +167,7 @@ const AuditTrail = React.forwardRef<HTMLDivElement, AuditTrailProps>(
                 acc[dateKey].push(event);
                 return acc;
             }, {} as Record<string, AuditTrailEvent[]>);
-        }, [events]);
+        }, [events, filter]);
 
         return (
             <Card ref={ref} className={cn("p-6", className)} {...props}>
