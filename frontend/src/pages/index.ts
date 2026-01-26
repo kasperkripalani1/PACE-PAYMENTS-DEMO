@@ -12,3 +12,4 @@ export { Negotiations } from './Negotiations';
 export { PaymentAllocation } from './PaymentAllocation';
 export { NewCase } from './NewCase';
 export { NotFound } from './NotFound';
+export { Login } from './Login';
