@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Upload, FileText, X, AlertTriangle, CheckCircle } from "lucide-react";
-import { api } from "@/api/client";
 
 interface BulkImportDialogProps {
     isOpen: boolean;
@@ -189,6 +188,13 @@ export function BulkImportDialog({ isOpen, onClose }: BulkImportDialogProps) {
                                 </table>
                             </div>
                         </>
+                    )}
+
+                    {error && (
+                        <div className="p-3 bg-destructive/10 text-destructive text-sm rounded-lg flex items-center gap-2">
+                            <AlertTriangle className="w-4 h-4" />
+                            {error}
+                        </div>
                     )}
 
                     {/* Actions */}

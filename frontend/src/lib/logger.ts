@@ -64,7 +64,7 @@ class Logger {
     return styles[level];
   }
 
-  private sendToLoggingService(entry: LogEntry) {
+  private sendToLoggingService(_entry: LogEntry) {
     // TODO: Integrate with error tracking service
     // Example: Sentry.captureMessage(entry.message, { level: entry.level, extra: entry.data });
   }

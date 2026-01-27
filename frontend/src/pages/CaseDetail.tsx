@@ -222,7 +222,6 @@ export function CaseDetail() {
     const [notes, setNotes] = useState(internalNotes);
     const [isPaused, setIsPaused] = useState(false);
     const [isPauseLoading, setIsPauseLoading] = useState(false);
-    const [isNoteSending, setIsNoteSending] = useState(false);
 
     // Look up case data from mock database using route ID
     const caseData = id && mockDebtorDatabase[id] ? mockDebtorDatabase[id] : defaultCaseData;
@@ -253,8 +252,6 @@ export function CaseDetail() {
 
     // Send note with API persistence
     const handleSendNote = async (message: string) => {
-        setIsNoteSending(true);
-
         const newNote: NoteMessage = {
             id: Date.now().toString(),
             content: message,
@@ -273,8 +270,6 @@ export function CaseDetail() {
         } catch (error) {
             logger.error("Failed to save note", error);
             // Note is still shown locally even if API fails
-        } finally {
-            setIsNoteSending(false);
         }
     };
 
