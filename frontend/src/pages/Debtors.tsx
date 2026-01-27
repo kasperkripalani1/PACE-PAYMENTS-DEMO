@@ -27,6 +27,7 @@ import { ErrorDisplay } from "@/components/ErrorDisplay";
 import { mockDebtorData } from "@/lib/mockData";
 import { calculateRiskScore, type RiskFactor } from "@/lib/aiAnalysis";
 import type { DebtStatus } from "@/types";
+import { useDebounce } from "@/hooks/use-debounce";
 
 // Mock data moved to lib/mockData.ts for better organization
 
@@ -45,17 +46,18 @@ const statusConfig: Record<DebtStatus, { label: string; className: string; icon:
 export function Debtors() {
     const navigate = useNavigate();
     const [suchbegriff, setSuchbegriff] = useState("");
+    const debouncedSuchbegriff = useDebounce(suchbegriff, 500);
     const [statusFilter, setStatusFilter] = useState<string>("alle");
     const [showImportDialog, setShowImportDialog] = useState(false);
 
     const { data: apiDebtors, isLoading, error: debtorsError, refetch: refetchDebtors } = useQuery({
-        queryKey: ['debtors', suchbegriff],
-        queryFn: () => api.listDebtors(1, 100, suchbegriff || undefined),
+        queryKey: ['debtors', debouncedSuchbegriff],
+        queryFn: () => api.listDebtors(1, 100, debouncedSuchbegriff || undefined),
         staleTime: 30000,
         retry: 1,
     });
 
-    const { data: apiDebts, error: debtsError } = useQuery({
+    const { data: apiDebts } = useQuery({
         queryKey: ['debts'],
         queryFn: () => api.listDebts(),
         staleTime: 30000,
@@ -64,17 +66,18 @@ export function Debtors() {
 
     // Transform API data with useMemo for performance
     // Use API data if available, otherwise fall back to mock data
+    const debtorDebtsMap = useMemo(() => {
+        return (apiDebts || []).reduce((acc, debt) => {
+            if (!acc[debt.debtor_id]) {
+                acc[debt.debtor_id] = [];
+            }
+            acc[debt.debtor_id]!.push(debt);
+            return acc;
+        }, {} as Record<string, NonNullable<typeof apiDebts>>);
+    }, [apiDebts]);
+
     const debtorData = useMemo(() => {
         if (apiDebtors && apiDebtors.length > 0) {
-            // Memoize the debt mapping to avoid O(n²) lookups
-            const debtorDebtsMap = (apiDebts || []).reduce((acc, debt) => {
-                if (!acc[debt.debtor_id]) {
-                    acc[debt.debtor_id] = [];
-                }
-                acc[debt.debtor_id]!.push(debt);
-                return acc;
-            }, {} as Record<string, NonNullable<typeof apiDebts>>);
-
             return apiDebtors.map(debtor => {
                 const debtorDebts = debtorDebtsMap[debtor.id] || [];
                 const totalAmount = debtorDebts.reduce((sum, d) => sum + d.current_amount, 0);
@@ -93,7 +96,7 @@ export function Debtors() {
             });
         }
         return mockDebtorData;
-    }, [apiDebtors, apiDebts]);
+    }, [apiDebtors, debtorDebtsMap]);
 
     // Calculate AI risk scores for each debtor
     const debtorDataWithRisk = useMemo(() => {
