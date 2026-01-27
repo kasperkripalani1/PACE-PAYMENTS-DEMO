@@ -55,7 +55,7 @@ export function Debtors() {
         retry: 1,
     });
 
-    const { data: apiDebts, error: debtsError } = useQuery({
+    const { data: apiDebts } = useQuery({
         queryKey: ['debts'],
         queryFn: () => api.listDebts(),
         staleTime: 30000,

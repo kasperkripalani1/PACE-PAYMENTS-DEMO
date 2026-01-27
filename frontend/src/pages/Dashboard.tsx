@@ -29,13 +29,6 @@ import {
 import { DASHBOARD_CONFIG, formatCurrency, formatDate } from "@/lib/config";
 import { generateCSV, downloadCSV, generateFilenameWithDate } from "@/lib/csvExport";
 
-// TypeScript interface for recharts Legend entry
-interface LegendEntry {
-    payload: {
-        value: number;
-        [key: string]: any;
-    };
-}
 
 // Import mock data from config
 const { revenueData, caseStatusData } = DASHBOARD_CONFIG;
@@ -293,7 +286,8 @@ export function Dashboard() {
                                             layout="vertical"
                                             align="right"
                                             verticalAlign="middle"
-                                            formatter={(value, entry: LegendEntry) => (
+                                            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                                            formatter={(value, entry: any) => (
                                                 <span className="text-sm text-foreground">
                                                     {value} <span className="text-muted-foreground">{entry.payload.value}%</span>
                                                 </span>

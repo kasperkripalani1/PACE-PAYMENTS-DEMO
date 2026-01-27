@@ -10,21 +10,31 @@ if (!API_BASE_URL && import.meta.env.PROD) {
 
 // Error types for better error handling
 export class ApiError extends Error {
+  public statusCode?: number;
+  public errorCode?: string;
+  public details?: unknown;
+
   constructor(
     message: string,
-    public statusCode?: number,
-    public errorCode?: string,
-    public details?: unknown
+    statusCode?: number,
+    errorCode?: string,
+    details?: unknown
   ) {
     super(message);
     this.name = 'ApiError';
+    this.statusCode = statusCode;
+    this.errorCode = errorCode;
+    this.details = details;
   }
 }
 
 export class NetworkError extends Error {
-  constructor(message: string, public originalError?: unknown) {
+  public originalError?: unknown;
+
+  constructor(message: string, originalError?: unknown) {
     super(message);
     this.name = 'NetworkError';
+    this.originalError = originalError;
   }
 }
 
