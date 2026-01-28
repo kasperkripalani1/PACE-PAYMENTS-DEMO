@@ -3,13 +3,14 @@ use axum::{
     Json,
 };
 use crate::{AppState, Result, AppError};
+use crate::middleware::validation::ValidatedJson;
 use crate::models::{LoginRequest, CreateUserRequest, AuthResponse, User, UserRole, UserInfo};
 use crate::services::auth_service::AuthService;
 
 /// Login endpoint
 pub async fn login(
     State(state): State<AppState>,
-    Json(req): Json<LoginRequest>,
+    ValidatedJson(req): ValidatedJson<LoginRequest>,
 ) -> Result<Json<AuthResponse>> {
     tracing::info!("Login attempt for: {}", req.email);
     
@@ -56,7 +57,7 @@ pub async fn login(
 /// Register new user
 pub async fn register(
     State(state): State<AppState>,
-    Json(req): Json<CreateUserRequest>,
+    ValidatedJson(req): ValidatedJson<CreateUserRequest>,
 ) -> Result<Json<AuthResponse>> {
     tracing::info!("Registration attempt for: {}", req.email);
     
