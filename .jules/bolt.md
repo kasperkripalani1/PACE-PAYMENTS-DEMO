@@ -5,3 +5,7 @@
 ## 2025-05-23 - Optimizing Client-Side Joins
 **Learning:** When performing client-side joins (like mapping Debts to Debtors), avoid recalculating the lookup map when the parent list changes (e.g., search/filter). Split the `useMemo` into two: one for building the lookup map (dependent on the child data) and one for the join (dependent on parent list and lookup map).
 **Action:** Review other pages with similar `useMemo` patterns (e.g., `Clients.tsx`) and split the memoization to avoid redundant expensive computations.
+
+## 2025-05-24 - Optimistic Filtering with Debounced Search
+**Learning:** When using debounced search for API queries, keep using the immediate search term for client-side filtering of the currently loaded data. This provides instant feedback to the user while waiting for the server response, masking the network latency.
+**Action:** In search interfaces, use two state variables: `searchTerm` (immediate) for local filtering and `debouncedSearchTerm` (delayed) for the API query key.
