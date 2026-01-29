@@ -7,6 +7,7 @@ use serde::Deserialize;
 use uuid::Uuid;
 use crate::{AppState, Result, AppError};
 use crate::models::{Debt, CreateDebtRequest, UpdateDebtRequest, DebtStatus};
+use crate::middleware::validation::ValidatedJson;
 
 #[derive(Debug, Deserialize)]
 pub struct ListDebtsQuery {
@@ -80,7 +81,7 @@ pub async fn list_debts(
 /// Create a new debt record
 pub async fn create_debt(
     State(state): State<AppState>,
-    Json(req): Json<CreateDebtRequest>,
+    ValidatedJson(req): ValidatedJson<CreateDebtRequest>,
 ) -> Result<Json<Debt>> {
     tracing::info!("Creating debt for debtor: {}", req.debtor_id);
     
