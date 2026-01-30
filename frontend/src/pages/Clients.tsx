@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/table";
 import { Search, Plus, Building2, TrendingUp, Users, Euro } from "lucide-react";
 import { api } from "@/api/client";
+import { useDebounce } from "@/hooks/use-debounce";
 import type { ClientWithStats } from "@/types";
 
 // Fallback mock data for demo/offline use
@@ -100,10 +101,11 @@ const mockClients: ClientWithStats[] = [
 export function Clients() {
     const navigate = useNavigate();
     const [suchbegriff, setSuchbegriff] = useState("");
+    const debouncedSuchbegriff = useDebounce(suchbegriff, 500);
 
-    const { data: apiClients, isLoading, error: _error } = useQuery({
-        queryKey: ['clients', suchbegriff],
-        queryFn: () => api.listClients(1, 100, suchbegriff || undefined),
+    const { data: apiClients, isLoading } = useQuery({
+        queryKey: ['clients', debouncedSuchbegriff],
+        queryFn: () => api.listClients(1, 100, debouncedSuchbegriff || undefined),
         staleTime: 30000,
         retry: 1,
     });
@@ -111,20 +113,29 @@ export function Clients() {
     // Use API data if available, otherwise fall back to mock data
     const clients = apiClients && apiClients.length > 0 ? apiClients : mockClients;
 
-    // Filter by search
-    const gefiltert = clients.filter(
+    // Filter by search - memoized to prevent re-filtering on every render
+    const gefiltert = useMemo(() => clients.filter(
         (c) =>
-            c.company_name.toLowerCase().includes(suchbegriff.toLowerCase()) ||
-            (c.contact_person?.toLowerCase().includes(suchbegriff.toLowerCase()))
-    );
+            c.company_name.toLowerCase().includes(debouncedSuchbegriff.toLowerCase()) ||
+            (c.contact_person?.toLowerCase().includes(debouncedSuchbegriff.toLowerCase()))
+    ), [clients, debouncedSuchbegriff]);
 
-    // Calculate stats from clients
+    // Calculate stats from clients - memoized expensive reductions
     const totalClients = gefiltert.length;
-    const totalOutstanding = gefiltert.reduce((sum, c) => sum + c.total_outstanding, 0);
-    const totalActiveCases = gefiltert.reduce((sum, c) => sum + c.active_cases, 0);
-    const avgCompliance = gefiltert.length > 0
-        ? gefiltert.reduce((sum, c) => sum + c.sla_compliance_rate, 0) / gefiltert.length
-        : 100;
+
+    const { totalOutstanding, totalActiveCases, avgCompliance } = useMemo(() => {
+        const outstanding = gefiltert.reduce((sum, c) => sum + c.total_outstanding, 0);
+        const activeCases = gefiltert.reduce((sum, c) => sum + c.active_cases, 0);
+        const compliance = gefiltert.length > 0
+            ? gefiltert.reduce((sum, c) => sum + c.sla_compliance_rate, 0) / gefiltert.length
+            : 100;
+
+        return {
+            totalOutstanding: outstanding,
+            totalActiveCases: activeCases,
+            avgCompliance: compliance
+        };
+    }, [gefiltert]);
 
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat('de-DE', {
