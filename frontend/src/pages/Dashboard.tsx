@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
     Users,
@@ -7,7 +7,9 @@ import {
     Play,
     Download,
     Target,
+    Loader2,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { KPICard } from "@/components/KPICard";
 import { ActivityFeed, type ActivityItem } from "@/components/ActivityFeed";
@@ -107,6 +109,8 @@ const assignedAgents = [
 
 export function Dashboard() {
     const navigate = useNavigate();
+    const [isExporting, setIsExporting] = useState(false);
+
     // Fetch real data from APIs
     const { data: debts } = useQuery({
         queryKey: ["debts"],
@@ -138,28 +142,42 @@ export function Dashboard() {
 
     // Export Monthly Report handler with useCallback for performance
     const handleExportMonthlyReport = useCallback(() => {
-        // Generate CSV content
-        const headers = ["Metric", "Value"];
-        const rows: (string | number)[][] = [
-            ["Report Date", formatDate(new Date())],
-            ["Collection Rate", `${collectionRate}%`],
-            ["Total Outstanding", formatCurrency(totalOutstanding)],
-            ["Active Cases", activeCases.toString()],
-            ["Total Cases", totalCases.toString()],
-        ];
+        setIsExporting(true);
 
-        // Add debt details if available
-        if (hasApiData && debts) {
-            rows.push(["", ""]); // Empty row
-            rows.push(["--- Debt Details ---", ""]);
-            debts.forEach((d, i) => {
-                rows.push([`Case ${i + 1}`, `${d.creditor_reference}: ${formatCurrency(d.current_amount)}`]);
-            });
-        }
+        // Simulate loading state for better UX
+        setTimeout(() => {
+            try {
+                // Generate CSV content
+                const headers = ["Metric", "Value"];
+                const rows: (string | number)[][] = [
+                    ["Report Date", formatDate(new Date())],
+                    ["Collection Rate", `${collectionRate}%`],
+                    ["Total Outstanding", formatCurrency(totalOutstanding)],
+                    ["Active Cases", activeCases.toString()],
+                    ["Total Cases", totalCases.toString()],
+                ];
 
-        const csvContent = generateCSV(headers, rows);
-        const filename = generateFilenameWithDate("monthly_report");
-        downloadCSV(csvContent, filename);
+                // Add debt details if available
+                if (hasApiData && debts) {
+                    rows.push(["", ""]); // Empty row
+                    rows.push(["--- Debt Details ---", ""]);
+                    debts.forEach((d, i) => {
+                        rows.push([`Case ${i + 1}`, `${d.creditor_reference}: ${formatCurrency(d.current_amount)}`]);
+                    });
+                }
+
+                const csvContent = generateCSV(headers, rows);
+                const filename = generateFilenameWithDate("monthly_report");
+                downloadCSV(csvContent, filename);
+
+                toast.success("Monthly report exported successfully");
+            } catch (error) {
+                console.error("Export failed:", error);
+                toast.error("Failed to export report");
+            } finally {
+                setIsExporting(false);
+            }
+        }, 500);
     }, [collectionRate, totalOutstanding, activeCases, totalCases, hasApiData, debts]);
 
     return (
@@ -208,7 +226,10 @@ export function Dashboard() {
                                     Collections over last 30 days
                                 </p>
                             </div>
-                            <select className="text-sm bg-muted border-0 rounded-lg px-3 py-1.5 text-muted-foreground">
+                            <select
+                                aria-label="Select revenue time period"
+                                className="text-sm bg-muted border-0 rounded-lg px-3 py-1.5 text-muted-foreground"
+                            >
                                 <option>Last 30 Days</option>
                                 <option>Last 90 Days</option>
                                 <option>This Year</option>
@@ -311,6 +332,7 @@ export function Dashboard() {
                                 <button
                                     className="w-full flex items-center gap-3 p-4 rounded-lg bg-muted/50 hover:bg-muted transition-colors text-left"
                                     onClick={() => navigate('/dunning')}
+                                    disabled={isExporting}
                                 >
                                     <div className="p-2 rounded-lg bg-primary/10">
                                         <Play className="w-5 h-5 text-primary" />
@@ -323,14 +345,21 @@ export function Dashboard() {
                                     </div>
                                 </button>
                                 <button
-                                    className="w-full flex items-center gap-3 p-4 rounded-lg bg-muted/50 hover:bg-muted transition-colors text-left"
+                                    className="w-full flex items-center gap-3 p-4 rounded-lg bg-muted/50 hover:bg-muted transition-colors text-left disabled:opacity-50 disabled:cursor-not-allowed"
                                     onClick={handleExportMonthlyReport}
+                                    disabled={isExporting}
                                 >
                                     <div className="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-900/30">
-                                        <Download className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                                        {isExporting ? (
+                                            <Loader2 className="w-5 h-5 animate-spin text-emerald-600 dark:text-emerald-400" />
+                                        ) : (
+                                            <Download className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                                        )}
                                     </div>
                                     <div>
-                                        <p className="font-medium text-foreground">Export Monthly Report</p>
+                                        <p className="font-medium text-foreground">
+                                            {isExporting ? "Exporting Report..." : "Export Monthly Report"}
+                                        </p>
                                         <p className="text-sm text-muted-foreground">
                                             CSV and PDF formats
                                         </p>
