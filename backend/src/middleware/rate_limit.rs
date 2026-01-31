@@ -1,15 +1,15 @@
-use std::collections::HashMap;
-use std::net::SocketAddr;
-use std::sync::Arc;
-use std::time::{Duration, Instant};
-use tokio::sync::RwLock;
+use crate::AppState;
 use axum::{
     extract::{ConnectInfo, Request, State},
     http::StatusCode,
     middleware::Next,
     response::Response,
 };
-use crate::AppState;
+use std::collections::HashMap;
+use std::net::SocketAddr;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+use tokio::sync::RwLock;
 
 /// Simple in-memory rate limiter
 #[derive(Clone)]
@@ -32,12 +32,12 @@ impl RateLimiter {
     pub async fn is_allowed(&self, key: &str) -> bool {
         let now = Instant::now();
         let mut requests = self.requests.write().await;
-        
+
         let timestamps = requests.entry(key.to_string()).or_insert_with(Vec::new);
-        
+
         // Remove old timestamps outside the window
         timestamps.retain(|&t| now.duration_since(t) < self.window);
-        
+
         if timestamps.len() < self.max_requests {
             timestamps.push(now);
             true
@@ -49,7 +49,7 @@ impl RateLimiter {
     /// Get remaining requests for a key
     pub async fn remaining(&self, key: &str) -> usize {
         let requests = self.requests.read().await;
-        
+
         if let Some(timestamps) = requests.get(key) {
             let now = Instant::now();
             let valid = timestamps

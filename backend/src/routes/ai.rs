@@ -1,12 +1,12 @@
+use crate::models::{GenerateOutreachRequest, GeneratedMessage, SuggestedPaymentPlan};
+use crate::services::ai_service::DebtorAnalysis;
+use crate::{AppState, Result};
 use axum::{
     extract::{Path, State},
     Json,
 };
-use uuid::Uuid;
 use serde::{Deserialize, Serialize};
-use crate::{AppState, Result};
-use crate::models::{GenerateOutreachRequest, GeneratedMessage, SuggestedPaymentPlan};
-use crate::services::ai_service::DebtorAnalysis;
+use uuid::Uuid;
 
 /// Analyze a debtor using AI
 pub async fn analyze_debtor(
@@ -14,9 +14,11 @@ pub async fn analyze_debtor(
     Path(debtor_id): Path<Uuid>,
 ) -> Result<Json<DebtorAnalysis>> {
     tracing::info!("AI analyzing debtor: {}", debtor_id);
-    
+
     // TODO: Implement AI analysis
-    Err(crate::AppError::AIService("AI service not yet configured".to_string()))
+    Err(crate::AppError::AIService(
+        "AI service not yet configured".to_string(),
+    ))
 }
 
 /// Generate personalized outreach message
@@ -25,9 +27,15 @@ pub async fn generate_outreach(
     Path(debtor_id): Path<Uuid>,
     Json(req): Json<GenerateOutreachRequest>,
 ) -> Result<Json<GeneratedMessage>> {
-    tracing::info!("Generating outreach for debtor: {}, channel: {:?}", debtor_id, req.channel);
-    
-    Err(crate::AppError::AIService("AI service not yet configured".to_string()))
+    tracing::info!(
+        "Generating outreach for debtor: {}, channel: {:?}",
+        debtor_id,
+        req.channel
+    );
+
+    Err(crate::AppError::AIService(
+        "AI service not yet configured".to_string(),
+    ))
 }
 
 /// Send AI-generated message
@@ -38,8 +46,10 @@ pub async fn send_message(
 ) -> Result<Json<MessageSentResponse>> {
     tracing::info!("Sending AI message to debtor: {}", debtor_id);
     let _ = req;
-    
-    Err(crate::AppError::AIService("AI service not yet configured".to_string()))
+
+    Err(crate::AppError::AIService(
+        "AI service not yet configured".to_string(),
+    ))
 }
 
 #[derive(Debug, Deserialize)]

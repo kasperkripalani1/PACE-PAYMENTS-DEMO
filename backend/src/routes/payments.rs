@@ -1,3 +1,8 @@
+use crate::models::{
+    CreatePaymentPlanRequest, DebtStatus, PaymentFrequency, PaymentPlan, PaymentPlanStatus,
+    UpdatePaymentPlanRequest,
+};
+use crate::{AppError, AppState, Result};
 use axum::{
     extract::{Path, Query, State},
     Json,
@@ -5,8 +10,6 @@ use axum::{
 use bigdecimal::BigDecimal;
 use serde::Deserialize;
 use uuid::Uuid;
-use crate::{AppState, Result, AppError};
-use crate::models::{PaymentPlan, CreatePaymentPlanRequest, UpdatePaymentPlanRequest, PaymentFrequency, PaymentPlanStatus, DebtStatus};
 
 #[derive(Debug, Deserialize)]
 pub struct ListPaymentPlansQuery {
@@ -25,7 +28,7 @@ pub async fn list_payment_plans(
     let page = query.page.unwrap_or(1);
     let per_page = query.per_page.unwrap_or(20).min(100);
     let offset = (page - 1) * per_page;
-    
+
     let plans = if let Some(debtor_id) = query.debtor_id {
         sqlx::query_as!(
             PaymentPlan,
@@ -100,7 +103,7 @@ pub async fn list_payment_plans(
         .fetch_all(&state.db)
         .await?
     };
-    
+
     tracing::info!("Listed {} payment plans", plans.len());
     Ok(Json(plans))
 }
@@ -111,7 +114,7 @@ pub async fn create_payment_plan(
     Json(req): Json<CreatePaymentPlanRequest>,
 ) -> Result<Json<PaymentPlan>> {
     tracing::info!("Creating payment plan for debt: {}", req.debt_id);
-    
+
     // Get the debt and verify it exists
     let debt = sqlx::query!(
         r#"
@@ -123,15 +126,15 @@ pub async fn create_payment_plan(
     .fetch_optional(&state.db)
     .await?
     .ok_or_else(|| AppError::NotFound(format!("Debt {} not found", req.debt_id)))?;
-    
+
     let total_amount = debt.current_amount;
     let installment_amount = total_amount / req.installments as f64;
     let total_amount_bd = BigDecimal::try_from(total_amount).unwrap_or_default();
     let installment_amount_bd = BigDecimal::try_from(installment_amount).unwrap_or_default();
-    
+
     // Calculate next payment date based on frequency
     let next_payment_date = req.start_date;
-    
+
     let plan = sqlx::query_as!(
         PaymentPlan,
         r#"
@@ -163,7 +166,7 @@ pub async fn create_payment_plan(
     )
     .fetch_one(&state.db)
     .await?;
-    
+
     tracing::info!("Created payment plan: {}", plan.id);
     Ok(Json(plan))
 }
@@ -194,7 +197,7 @@ pub async fn get_payment_plan(
     .fetch_optional(&state.db)
     .await?
     .ok_or_else(|| AppError::NotFound(format!("Payment plan {} not found", id)))?;
-    
+
     Ok(Json(plan))
 }
 
@@ -209,7 +212,7 @@ pub async fn update_payment_plan(
         .fetch_optional(&state.db)
         .await?
         .ok_or_else(|| AppError::NotFound(format!("Payment plan {} not found", id)))?;
-    
+
     let plan = sqlx::query_as!(
         PaymentPlan,
         r#"
@@ -236,7 +239,7 @@ pub async fn update_payment_plan(
     )
     .fetch_one(&state.db)
     .await?;
-    
+
     // If status changed to Active, update the debt status
     if req.status == Some(PaymentPlanStatus::Active) {
         sqlx::query!(
@@ -247,7 +250,7 @@ pub async fn update_payment_plan(
         .execute(&state.db)
         .await?;
     }
-    
+
     tracing::info!("Updated payment plan: {}", id);
     Ok(Json(plan))
 }
