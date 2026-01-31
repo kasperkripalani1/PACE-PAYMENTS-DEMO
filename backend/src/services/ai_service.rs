@@ -1,12 +1,12 @@
-use uuid::Uuid;
-use serde::{Deserialize, Serialize};
-use crate::config::{Config, AIProvider};
+use crate::config::{AIProvider, Config};
 use crate::models::{
-    Debtor, Debt, PaymentPlan, Communication,
-    GenerateOutreachRequest, GeneratedMessage, SuggestedPaymentPlan, OutreachTone,
+    Communication, Debt, Debtor, GenerateOutreachRequest, GeneratedMessage, OutreachTone,
+    PaymentPlan, SuggestedPaymentPlan,
 };
-use crate::Result;
 use crate::AppError;
+use crate::Result;
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
 /// AI Service for debtor analysis and outreach generation
 pub struct AIService {
@@ -31,9 +31,9 @@ impl AIService {
         communications: &[Communication],
     ) -> Result<DebtorAnalysis> {
         let prompt = self.build_analysis_prompt(debtor, debts, payment_history, communications);
-        
+
         let response = self.call_ai(&prompt).await?;
-        
+
         // Parse AI response into structured analysis
         Ok(DebtorAnalysis {
             debtor_id: debtor.id,
@@ -53,14 +53,15 @@ impl AIService {
         request: &GenerateOutreachRequest,
     ) -> Result<GeneratedMessage> {
         let prompt = self.build_outreach_prompt(debtor, debts, request);
-        
+
         let content = self.call_ai(&prompt).await?;
-        
+
         Ok(GeneratedMessage {
             subject: Some(format!("Regarding your account - {}", debtor.last_name)),
             content,
             suggested_send_time: None,
-            reasoning: "Generated based on debtor profile and communication preferences".to_string(),
+            reasoning: "Generated based on debtor profile and communication preferences"
+                .to_string(),
         })
     }
 
@@ -131,10 +132,9 @@ impl AIService {
             .await
             .map_err(|e| AppError::AIService(format!("Anthropic request failed: {}", e)))?;
 
-        let json: AnthropicResponse = response
-            .json()
-            .await
-            .map_err(|e| AppError::AIService(format!("Failed to parse Anthropic response: {}", e)))?;
+        let json: AnthropicResponse = response.json().await.map_err(|e| {
+            AppError::AIService(format!("Failed to parse Anthropic response: {}", e))
+        })?;
 
         json.content
             .first()
@@ -150,7 +150,7 @@ impl AIService {
         _communications: &[Communication],
     ) -> String {
         let total_debt: f64 = debts.iter().map(|d| d.current_amount).sum();
-        
+
         format!(
             "Analyze the following debtor profile and provide insights:\n\n\
             Name: {} {}\n\
@@ -163,7 +163,8 @@ impl AIService {
             3. Recommended approach\n\
             4. Key insights\n\
             5. Suggested payment plan options",
-            debtor.first_name, debtor.last_name,
+            debtor.first_name,
+            debtor.last_name,
             total_debt,
             debts.len(),
             debtor.preferred_contact
@@ -178,7 +179,7 @@ impl AIService {
     ) -> String {
         let total_debt: f64 = debts.iter().map(|d| d.current_amount).sum();
         let tone = request.tone.clone().unwrap_or_default();
-        
+
         format!(
             "Generate a {:?} {:?} message for debt collection:\n\n\
             Debtor Name: {} {}\n\
@@ -188,7 +189,8 @@ impl AIService {
             and encourage the debtor to engage with a payment solution.",
             tone,
             request.channel,
-            debtor.first_name, debtor.last_name,
+            debtor.first_name,
+            debtor.last_name,
             total_debt,
             request.include_payment_plan
         )

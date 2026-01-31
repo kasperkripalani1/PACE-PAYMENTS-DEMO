@@ -1,3 +1,5 @@
+use crate::models::{CreateDebtRequest, Debt, DebtStatus, UpdateDebtRequest};
+use crate::{AppError, AppState, Result};
 use axum::{
     extract::{Path, Query, State},
     Json,
@@ -5,8 +7,6 @@ use axum::{
 use bigdecimal::BigDecimal;
 use serde::Deserialize;
 use uuid::Uuid;
-use crate::{AppState, Result, AppError};
-use crate::models::{Debt, CreateDebtRequest, UpdateDebtRequest, DebtStatus};
 
 #[derive(Debug, Deserialize)]
 pub struct ListDebtsQuery {
@@ -24,7 +24,7 @@ pub async fn list_debts(
     let page = query.page.unwrap_or(1);
     let per_page = query.per_page.unwrap_or(20).min(100);
     let offset = (page - 1) * per_page;
-    
+
     let debts = if let Some(debtor_id) = query.debtor_id {
         sqlx::query_as!(
             Debt,
@@ -72,7 +72,7 @@ pub async fn list_debts(
         .fetch_all(&state.db)
         .await?
     };
-    
+
     tracing::info!("Listed {} debts", debts.len());
     Ok(Json(debts))
 }
@@ -83,7 +83,7 @@ pub async fn create_debt(
     Json(req): Json<CreateDebtRequest>,
 ) -> Result<Json<Debt>> {
     tracing::info!("Creating debt for debtor: {}", req.debtor_id);
-    
+
     // Verify debtor exists
     let debtor_exists = sqlx::query!(
         "SELECT id FROM debtors WHERE id = $1 AND is_active = true",
@@ -91,15 +91,20 @@ pub async fn create_debt(
     )
     .fetch_optional(&state.db)
     .await?;
-    
+
     if debtor_exists.is_none() {
-        return Err(AppError::NotFound(format!("Debtor {} not found", req.debtor_id)));
+        return Err(AppError::NotFound(format!(
+            "Debtor {} not found",
+            req.debtor_id
+        )));
     }
-    
+
     let fees = BigDecimal::try_from(req.fees.unwrap_or(0.0)).unwrap_or_default();
     let original_amount = BigDecimal::try_from(req.original_amount).unwrap_or_default();
-    let interest_rate = req.interest_rate.map(|r| BigDecimal::try_from(r).unwrap_or_default());
-    
+    let interest_rate = req
+        .interest_rate
+        .map(|r| BigDecimal::try_from(r).unwrap_or_default());
+
     let debt = sqlx::query_as!(
         Debt,
         r#"
@@ -132,16 +137,13 @@ pub async fn create_debt(
     )
     .fetch_one(&state.db)
     .await?;
-    
+
     tracing::info!("Created debt: {}", debt.id);
     Ok(Json(debt))
 }
 
 /// Get a specific debt by ID
-pub async fn get_debt(
-    State(state): State<AppState>,
-    Path(id): Path<Uuid>,
-) -> Result<Json<Debt>> {
+pub async fn get_debt(State(state): State<AppState>, Path(id): Path<Uuid>) -> Result<Json<Debt>> {
     let debt = sqlx::query_as!(
         Debt,
         r#"
@@ -162,7 +164,7 @@ pub async fn get_debt(
     .fetch_optional(&state.db)
     .await?
     .ok_or_else(|| AppError::NotFound(format!("Debt {} not found", id)))?;
-    
+
     Ok(Json(debt))
 }
 
@@ -177,7 +179,7 @@ pub async fn update_debt(
         .fetch_optional(&state.db)
         .await?
         .ok_or_else(|| AppError::NotFound(format!("Debt {} not found", id)))?;
-    
+
     let debt = sqlx::query_as!(
         Debt,
         r#"
@@ -201,17 +203,20 @@ pub async fn update_debt(
             assigned_agent_id, created_at, updated_at
         "#,
         existing.id,
-        req.current_amount.map(|a| BigDecimal::try_from(a).unwrap_or_default()),
+        req.current_amount
+            .map(|a| BigDecimal::try_from(a).unwrap_or_default()),
         req.status as Option<DebtStatus>,
         req.due_date,
         req.description,
-        req.interest_rate.map(|r| BigDecimal::try_from(r).unwrap_or_default()),
-        req.fees.map(|f| BigDecimal::try_from(f).unwrap_or_default()),
+        req.interest_rate
+            .map(|r| BigDecimal::try_from(r).unwrap_or_default()),
+        req.fees
+            .map(|f| BigDecimal::try_from(f).unwrap_or_default()),
         req.assigned_agent_id
     )
     .fetch_one(&state.db)
     .await?;
-    
+
     tracing::info!("Updated debt: {}", id);
     Ok(Json(debt))
 }

@@ -155,11 +155,11 @@ pub fn calculate_interest(principal: f64, days_overdue: i32, annual_rate: f64) -
 /// Calculate total dunning fees for a level
 pub fn calculate_dunning_fees(level: &DunningLevel, principal: f64) -> f64 {
     let mut total = level.dunning_fee.unwrap_or(0.0);
-    
+
     if let Some(late_pct) = level.late_fee_percentage {
         total += principal * (late_pct / 100.0);
     }
-    
+
     total
 }
 

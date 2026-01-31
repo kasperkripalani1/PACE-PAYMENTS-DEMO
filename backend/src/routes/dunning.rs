@@ -1,17 +1,15 @@
+use crate::models::{DunningRun, PauseDunningRequest, StartDunningRunRequest};
+use crate::services::dunning_service::DunningService;
+use crate::{AppState, Result};
 use axum::{
     extract::{Path, State},
     Json,
 };
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
-use crate::{AppState, Result};
-use crate::models::{DunningRun, StartDunningRunRequest, PauseDunningRequest};
-use crate::services::dunning_service::DunningService;
 
 /// List dunning runs
-pub async fn list_dunning_runs(
-    State(_state): State<AppState>,
-) -> Result<Json<Vec<DunningRun>>> {
+pub async fn list_dunning_runs(State(_state): State<AppState>) -> Result<Json<Vec<DunningRun>>> {
     let runs = DunningService::get_dunning_runs().await?;
     Ok(Json(runs))
 }
@@ -22,10 +20,11 @@ pub async fn start_dunning_run(
     Json(req): Json<StartDunningRunRequest>,
 ) -> Result<Json<DunningRun>> {
     let run = DunningService::trigger_dunning_run(
-        req.client_id, 
-        req.dunning_level, 
-        req.preview_only.unwrap_or(false)
-    ).await?;
+        req.client_id,
+        req.dunning_level,
+        req.preview_only.unwrap_or(false),
+    )
+    .await?;
     Ok(Json(run))
 }
 
