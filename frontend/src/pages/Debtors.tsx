@@ -98,9 +98,27 @@ export function Debtors() {
         return mockDebtorData;
     }, [apiDebtors, debtorDebtsMap]);
 
-    // Calculate AI risk scores for each debtor
-    const debtorDataWithRisk = useMemo(() => {
-        return debtorData.map(debtor => {
+    // PERFORMANCE OPTIMIZATION:
+    // Filter first, THEN calculate expensive risk scores.
+    // This avoids running calculateRiskScore (which involves logs/math) for items that won't be displayed.
+
+    // 1. Filter the base data
+    const filteredDebtors = useMemo(() => {
+        return debtorData.filter((d) => {
+            const matchesSearch =
+                d.first_name.toLowerCase().includes(suchbegriff.toLowerCase()) ||
+                d.last_name.toLowerCase().includes(suchbegriff.toLowerCase()) ||
+                (d.email?.toLowerCase().includes(suchbegriff.toLowerCase()));
+
+            const matchesStatus = statusFilter === "alle" || d.status === statusFilter;
+
+            return matchesSearch && matchesStatus;
+        });
+    }, [debtorData, suchbegriff, statusFilter]);
+
+    // 2. Calculate risk scores only for the filtered list
+    const displayDebtors = useMemo(() => {
+        return filteredDebtors.map(debtor => {
             // Calculate AI-driven risk score based on available data
             const isOverdue = debtor.status === 'legal_action' || debtor.status === 'disputed';
             const hasPaymentPlan = debtor.status === 'payment_plan_active';
@@ -120,21 +138,7 @@ export function Debtors() {
                 riskFactors: riskAnalysis.factors,
             };
         });
-    }, [debtorData]);
-
-    // Filter by search and status with useMemo for performance
-    const gefiltert = useMemo(() => {
-        return debtorDataWithRisk.filter((d) => {
-            const matchesSearch =
-                d.first_name.toLowerCase().includes(suchbegriff.toLowerCase()) ||
-                d.last_name.toLowerCase().includes(suchbegriff.toLowerCase()) ||
-                (d.email?.toLowerCase().includes(suchbegriff.toLowerCase()));
-
-            const matchesStatus = statusFilter === "alle" || d.status === statusFilter;
-
-            return matchesSearch && matchesStatus;
-        });
-    }, [debtorDataWithRisk, suchbegriff, statusFilter]);
+    }, [filteredDebtors]);
 
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat('de-DE', {
@@ -149,7 +153,7 @@ export function Debtors() {
                 <div>
                     <h1 className="text-4xl font-bold text-foreground mb-2">Schuldner</h1>
                     <p className="text-muted-foreground">
-                        {gefiltert.length} {gefiltert.length === 1 ? 'Schuldner' : 'Schuldner'} gefunden
+                        {displayDebtors.length} {displayDebtors.length === 1 ? 'Schuldner' : 'Schuldner'} gefunden
                     </p>
                 </div>
                 <div className="flex gap-2">
@@ -196,17 +200,17 @@ export function Debtors() {
                     </Select>
                 </div>
 
-                {debtorsError ? (
+                {debtorsError && displayDebtors.length === 0 ? (
                     <ErrorDisplay
                         title="Failed to load debtors"
                         message={debtorsError instanceof Error ? debtorsError.message : "An error occurred while loading debtors"}
                         onRetry={() => refetchDebtors()}
                     />
-                ) : isLoading ? (
+                ) : isLoading && displayDebtors.length === 0 ? (
                     <div className="text-center py-12">
                         <p className="text-muted-foreground">Laden...</p>
                     </div>
-                ) : gefiltert.length === 0 ? (
+                ) : displayDebtors.length === 0 ? (
                     <div className="text-center py-12">
                         <FileSearch className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
                         <p className="text-muted-foreground">Keine Schuldner gefunden</p>
@@ -226,7 +230,7 @@ export function Debtors() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {gefiltert.map((debtor) => (
+                                {displayDebtors.map((debtor) => (
                                     <TableRow
                                         key={debtor.id}
                                         className="hover:bg-muted/30 transition-colors cursor-pointer"
