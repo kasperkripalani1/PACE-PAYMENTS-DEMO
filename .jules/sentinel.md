@@ -7,3 +7,8 @@
 **Vulnerability:** The RateLimiter struct and logic existed in the codebase but were not applied to any routes, leaving authentication endpoints vulnerable to brute force attacks.
 **Learning:** Existence of security code (middleware, helpers) does not imply it is active. Always verify the wiring in the main application entry point.
 **Prevention:** Use integration tests that specifically test for the presence of security controls (e.g., verifying 429 Too Many Requests responses).
+
+## 2024-05-23 - Unenforced Input Validation
+**Vulnerability:** `CreateUserRequest` and `LoginRequest` defined validation rules using `validator` crate, but the API handlers used the standard `Json` extractor which does not trigger validation, allowing invalid data to be processed.
+**Learning:** Defining validation rules on structs is insufficient; they must be explicitly invoked. Standard extractors do not assume validation.
+**Prevention:** Use a custom `ValidatedJson` extractor that wraps the standard JSON extraction and automatically runs `.validate()`, rejecting invalid requests before they reach the handler logic.
