@@ -1,0 +1,923 @@
+    Checking inkasso_backend v0.1.0 (/app/backend)
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+  --> src/routes/auth.rs:18:16
+   |
+18 |       let user = sqlx::query_as!(
+   |  ________________^
+19 | |         User,
+20 | |         r#"
+21 | |         SELECT
+...  |
+28 | |         req.email
+29 | |     )
+   | |_____^
+   |
+   = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+  --> src/routes/auth.rs:65:20
+   |
+65 |     let existing = sqlx::query!("SELECT id FROM users WHERE email = $1", req.email)
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+  --> src/routes/auth.rs:80:16
+   |
+80 |       let user = sqlx::query_as!(
+   |  ________________^
+81 | |         User,
+82 | |         r#"
+83 | |         INSERT INTO users (email, password_hash, name, role)
+...  |
+93 | |         role as UserRole
+94 | |     )
+   | |_____^
+   |
+   = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+  --> src/routes/debtors.rs:28:9
+   |
+28 | /         sqlx::query_as!(
+29 | |             Debtor,
+30 | |             r#"
+31 | |             SELECT
+...  |
+44 | |             offset
+45 | |         )
+   | |_________^
+   |
+   = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+  --> src/routes/debtors.rs:49:9
+   |
+49 | /         sqlx::query_as!(
+50 | |             Debtor,
+51 | |             r#"
+52 | |             SELECT
+...  |
+63 | |             offset
+64 | |         )
+   | |_________^
+   |
+   = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/debtors.rs:82:18
+    |
+ 82 |       let debtor = sqlx::query_as!(
+    |  __________________^
+ 83 | |         Debtor,
+ 84 | |         r#"
+ 85 | |         INSERT INTO debtors (
+...   |
+107 | |         req.notes
+108 | |     )
+    | |_____^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/debtors.rs:121:18
+    |
+121 |       let debtor = sqlx::query_as!(
+    |  __________________^
+122 | |         Debtor,
+123 | |         r#"
+124 | |         SELECT
+...   |
+132 | |         id
+133 | |     )
+    | |_____^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/debtors.rs:148:20
+    |
+148 |     let existing = sqlx::query!("SELECT id FROM debtors WHERE id = $1", id)
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/debtors.rs:154:18
+    |
+154 |       let debtor = sqlx::query_as!(
+    |  __________________^
+155 | |         Debtor,
+156 | |         r#"
+157 | |         UPDATE debtors SET
+...   |
+189 | |         req.notes
+190 | |     )
+    | |_____^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/debtors.rs:203:18
+    |
+203 |       let result = sqlx::query!(
+    |  __________________^
+204 | |         "UPDATE debtors SET is_active = false WHERE id = $1 AND is_active = true",
+205 | |         id
+206 | |     )
+    | |_____^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+  --> src/routes/debts.rs:29:9
+   |
+29 | /         sqlx::query_as!(
+30 | |             Debt,
+31 | |             r#"
+32 | |             SELECT
+...  |
+48 | |             offset
+49 | |         )
+   | |_________^
+   |
+   = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+  --> src/routes/debts.rs:53:9
+   |
+53 | /         sqlx::query_as!(
+54 | |             Debt,
+55 | |             r#"
+56 | |             SELECT
+...  |
+70 | |             offset
+71 | |         )
+   | |_________^
+   |
+   = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+  --> src/routes/debts.rs:88:25
+   |
+88 |       let debtor_exists = sqlx::query!(
+   |  _________________________^
+89 | |         "SELECT id FROM debtors WHERE id = $1 AND is_active = true",
+90 | |         req.debtor_id
+91 | |     )
+   | |_____^
+   |
+   = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/debts.rs:103:16
+    |
+103 |       let debt = sqlx::query_as!(
+    |  ________________^
+104 | |         Debt,
+105 | |         r#"
+106 | |         INSERT INTO debts (
+...   |
+131 | |         req.assigned_agent_id
+132 | |     )
+    | |_____^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/debts.rs:145:16
+    |
+145 |       let debt = sqlx::query_as!(
+    |  ________________^
+146 | |         Debt,
+147 | |         r#"
+148 | |         SELECT
+...   |
+160 | |         id
+161 | |     )
+    | |_____^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/debts.rs:176:20
+    |
+176 |     let existing = sqlx::query!("SELECT id FROM debts WHERE id = $1", id)
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/debts.rs:181:16
+    |
+181 |       let debt = sqlx::query_as!(
+    |  ________________^
+182 | |         Debt,
+183 | |         r#"
+184 | |         UPDATE debts SET
+...   |
+210 | |         req.assigned_agent_id
+211 | |     )
+    | |_____^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+  --> src/routes/payments.rs:30:9
+   |
+30 | /         sqlx::query_as!(
+31 | |             PaymentPlan,
+32 | |             r#"
+33 | |             SELECT
+...  |
+50 | |             offset
+51 | |         )
+   | |_________^
+   |
+   = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+  --> src/routes/payments.rs:55:9
+   |
+55 | /         sqlx::query_as!(
+56 | |             PaymentPlan,
+57 | |             r#"
+58 | |             SELECT
+...  |
+75 | |             offset
+76 | |         )
+   | |_________^
+   |
+   = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+  --> src/routes/payments.rs:80:9
+   |
+80 | /         sqlx::query_as!(
+81 | |             PaymentPlan,
+82 | |             r#"
+83 | |             SELECT
+...  |
+98 | |             offset
+99 | |         )
+   | |_________^
+   |
+   = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/payments.rs:116:16
+    |
+116 |       let debt = sqlx::query!(
+    |  ________________^
+117 | |         r#"
+118 | |         SELECT id, debtor_id, current_amount::float8 as "current_amount!"
+119 | |         FROM debts WHERE id = $1
+120 | |         "#,
+121 | |         req.debt_id
+122 | |     )
+    | |_____^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/payments.rs:135:16
+    |
+135 |       let plan = sqlx::query_as!(
+    |  ________________^
+136 | |         PaymentPlan,
+137 | |         r#"
+138 | |         INSERT INTO payment_plans (
+...   |
+162 | |         req.notes
+163 | |     )
+    | |_____^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/payments.rs:176:16
+    |
+176 |       let plan = sqlx::query_as!(
+    |  ________________^
+177 | |         PaymentPlan,
+178 | |         r#"
+179 | |         SELECT
+...   |
+192 | |         id
+193 | |     )
+    | |_____^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/payments.rs:208:20
+    |
+208 |     let existing = sqlx::query!("SELECT id, debt_id FROM payment_plans WHERE id = $1", id)
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/payments.rs:213:16
+    |
+213 |       let plan = sqlx::query_as!(
+    |  ________________^
+214 | |         PaymentPlan,
+215 | |         r#"
+216 | |         UPDATE payment_plans SET
+...   |
+235 | |         req.notes
+236 | |     )
+    | |_____^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/payments.rs:242:9
+    |
+242 | /         sqlx::query!(
+243 | |             "UPDATE debts SET status = $1 WHERE id = $2",
+244 | |             DebtStatus::PaymentPlanActive as DebtStatus,
+245 | |             existing.debt_id
+246 | |         )
+    | |_________^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+  --> src/routes/communications.rs:39:26
+   |
+39 |       let communications = sqlx::query_as!(
+   |  __________________________^
+40 | |         Communication,
+41 | |         r#"
+42 | |         SELECT
+...  |
+55 | |         offset
+56 | |     )
+   | |_____^
+   |
+   = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+  --> src/routes/communications.rs:74:26
+   |
+74 |       let communications = sqlx::query_as!(
+   |  __________________________^
+75 | |         Communication,
+76 | |         r#"
+77 | |         SELECT
+...  |
+92 | |         offset
+93 | |     )
+   | |_____^
+   |
+   = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/communications.rs:106:25
+    |
+106 |       let communication = sqlx::query_as!(
+    |  _________________________^
+107 | |         Communication,
+108 | |         r#"
+109 | |         SELECT
+...   |
+120 | |         id
+121 | |     )
+    | |_____^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/communications.rs:137:25
+    |
+137 |     let debtor_exists = sqlx::query!("SELECT id FROM debtors WHERE id = $1", req.debtor_id)
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/communications.rs:148:25
+    |
+148 |       let communication = sqlx::query_as!(
+    |  _________________________^
+149 | |         Communication,
+150 | |         r#"
+151 | |         INSERT INTO communications (
+...   |
+172 | |         req.ai_agent_id
+173 | |     )
+    | |_____^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+  --> src/routes/clients.rs:27:19
+   |
+27 |       let clients = sqlx::query_as!(
+   |  ___________________^
+28 | |         Client,
+29 | |         r#"
+30 | |         SELECT
+...  |
+48 | |         offset
+49 | |     )
+   | |_____^
+   |
+   = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+  --> src/routes/clients.rs:56:21
+   |
+56 |           let stats = sqlx::query!(
+   |  _____________________^
+57 | |             r#"
+58 | |             SELECT
+59 | |                 COUNT(*) FILTER (WHERE d.status NOT IN ('paid_in_full', 'written_off')) as "active_cases!",
+...  |
+67 | |             client.id
+68 | |         )
+   | |_________^
+   |
+   = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/clients.rs:90:18
+    |
+ 90 |       let client = sqlx::query_as!(
+    |  __________________^
+ 91 | |         Client,
+ 92 | |         r#"
+ 93 | |         SELECT
+...   |
+107 | |         id
+108 | |     )
+    | |_____^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/clients.rs:113:17
+    |
+113 |       let stats = sqlx::query!(
+    |  _________________^
+114 | |         r#"
+115 | |         SELECT
+116 | |             COUNT(*) FILTER (WHERE d.status NOT IN ('paid_in_full', 'written_off')) as "active_cases!",
+...   |
+124 | |         id
+125 | |     )
+    | |_____^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/clients.rs:145:18
+    |
+145 |       let client = sqlx::query_as!(
+    |  __________________^
+146 | |         Client,
+147 | |         r#"
+148 | |         INSERT INTO clients (
+...   |
+177 | |         req.country
+178 | |     )
+    | |_____^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/clients.rs:193:20
+    |
+193 |     let existing = sqlx::query!("SELECT id FROM clients WHERE id = $1", id)
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: set `DATABASE_URL` to use query macros online, or run `cargo sqlx prepare` to update the query cache
+   --> src/routes/clients.rs:198:18
+    |
+198 |       let client = sqlx::query_as!(
+    |  __________________^
+199 | |         Client,
+200 | |         r#"
+201 | |         UPDATE clients SET
+...   |
+239 | |         req.country
+240 | |     )
+    | |_____^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `debtor_contact::*`
+  --> src/models/mod.rs:24:9
+   |
+24 | pub use debtor_contact::*;
+   |         ^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `UserInfo` and `User`
+ --> src/routes/auth.rs:7:68
+  |
+7 | use crate::models::{LoginRequest, CreateUserRequest, AuthResponse, User, UserRole, UserInfo};
+  |                                                                    ^^^^            ^^^^^^^^
+
+warning: unused import: `ContactMethod`
+ --> src/routes/debtors.rs:8:71
+  |
+8 | use crate::models::{Debtor, CreateDebtorRequest, UpdateDebtorRequest, ContactMethod};
+  |                                                                       ^^^^^^^^^^^^^
+
+warning: unused import: `DebtStatus`
+ --> src/routes/debts.rs:9:65
+  |
+9 | use crate::models::{Debt, CreateDebtRequest, UpdateDebtRequest, DebtStatus};
+  |                                                                 ^^^^^^^^^^
+
+warning: unused imports: `DebtStatus` and `PaymentFrequency`
+ --> src/routes/payments.rs:9:86
+  |
+9 | use crate::models::{PaymentPlan, CreatePaymentPlanRequest, UpdatePaymentPlanRequest, PaymentFrequency, PaymentPlanStatus, DebtStatus};
+  |                                                                                      ^^^^^^^^^^^^^^^^                     ^^^^^^^^^^
+
+warning: unused import: `SuggestedPaymentPlan`
+ --> src/routes/ai.rs:8:64
+  |
+8 | use crate::models::{GenerateOutreachRequest, GeneratedMessage, SuggestedPaymentPlan};
+  |                                                                ^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `CommunicationStatus`
+ --> src/routes/communications.rs:8:82
+  |
+8 | use crate::models::{Communication, CommunicationChannel, CommunicationDirection, CommunicationStatus};
+  |                                                                                  ^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `Deserialize` and `Serialize`
+ --> src/routes/dunning.rs:5:13
+  |
+5 | use serde::{Deserialize, Serialize};
+  |             ^^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused import: `User`
+ --> src/routes/negotiations.rs:7:21
+  |
+7 | use crate::models::{User, NegotiationThread, NegotiationMessage, CreateReplyRequest};
+  |                     ^^^^
+
+warning: unused import: `OutreachTone`
+ --> src/services/ai_service.rs:6:70
+  |
+6 |     GenerateOutreachRequest, GeneratedMessage, SuggestedPaymentPlan, OutreachTone,
+  |                                                                      ^^^^^^^^^^^^
+
+warning: unused imports: `BulkImport`, `CaseActivityWithUser`, `CaseActivity`, `CaseDocumentWithUploader`, `CaseDocument`, `CaseNoteWithAuthor`, `CsvImportRow`, `ImportError`, and `ImportResultResponse`
+ --> src/services/case_service.rs:3:15
+  |
+3 |     CaseNote, CaseNoteWithAuthor, CreateNoteRequest,
+  |               ^^^^^^^^^^^^^^^^^^
+4 |     CaseDocument, CaseDocumentWithUploader,
+  |     ^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^
+5 |     CaseActivity, CaseActivityWithUser, TimelineEntry,
+  |     ^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^
+6 |     BulkImport, CsvImportRow, ImportResultResponse, ImportError,
+  |     ^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^
+
+warning: unused imports: `DunningHistory` and `DunningLevel`
+ --> src/services/dunning_service.rs:3:33
+  |
+3 | use crate::models::{DunningRun, DunningLevel, DunningHistory};
+  |                                 ^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+
+warning: unused import: `case_service::CaseService`
+ --> src/services/mod.rs:8:9
+  |
+8 | pub use case_service::CaseService;
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0282]: type annotations needed
+  --> src/routes/auth.rs:18:16
+   |
+18 |       let user = sqlx::query_as!(
+   |  ________________^
+19 | |         User,
+20 | |         r#"
+21 | |         SELECT
+...  |
+30 | |     .fetch_optional(&state.db)
+31 | |     .await?
+   | |___________^ cannot infer type
+
+error[E0282]: type annotations needed
+  --> src/routes/auth.rs:65:9
+   |
+65 |     let existing = sqlx::query!("SELECT id FROM users WHERE email = $1", req.email)
+   |         ^^^^^^^^
+...
+69 |     if existing.is_some() {
+   |        -------- type must be known at this point
+   |
+help: consider giving `existing` an explicit type
+   |
+65 |     let existing: /* Type */ = sqlx::query!("SELECT id FROM users WHERE email = $1", req.email)
+   |                 ++++++++++++
+
+error[E0282]: type annotations needed
+  --> src/routes/debtors.rs:26:9
+   |
+26 |     let debtors = if let Some(search) = query.search {
+   |         ^^^^^^^
+...
+69 |     tracing::info!("Listed {} debtors (page {})", debtors.len(), page);
+   |                                                   ------- type must be known at this point
+   |
+help: consider giving `debtors` an explicit type
+   |
+26 |     let debtors: /* Type */ = if let Some(search) = query.search {
+   |                ++++++++++++
+
+error[E0282]: type annotations needed
+   --> src/routes/debtors.rs:121:18
+    |
+121 |       let debtor = sqlx::query_as!(
+    |  __________________^
+122 | |         Debtor,
+123 | |         r#"
+124 | |         SELECT
+...   |
+134 | |     .fetch_optional(&state.db)
+135 | |     .await?
+    | |___________^ cannot infer type
+
+error[E0282]: type annotations needed
+   --> src/routes/debtors.rs:148:20
+    |
+148 |       let existing = sqlx::query!("SELECT id FROM debtors WHERE id = $1", id)
+    |  ____________________^
+149 | |         .fetch_optional(&state.db)
+150 | |         .await?
+    | |_______________^ cannot infer type
+
+error[E0282]: type annotations needed
+   --> src/routes/debtors.rs:203:9
+    |
+203 |     let result = sqlx::query!(
+    |         ^^^^^^
+...
+210 |     if result.rows_affected() == 0 {
+    |        ------ type must be known at this point
+    |
+help: consider giving `result` an explicit type
+    |
+203 |     let result: /* Type */ = sqlx::query!(
+    |               ++++++++++++
+
+error[E0282]: type annotations needed
+  --> src/routes/debts.rs:28:9
+   |
+28 |     let debts = if let Some(debtor_id) = query.debtor_id {
+   |         ^^^^^
+...
+76 |     tracing::info!("Listed {} debts", debts.len());
+   |                                       ----- type must be known at this point
+   |
+help: consider giving `debts` an explicit type
+   |
+28 |     let debts: /* Type */ = if let Some(debtor_id) = query.debtor_id {
+   |              ++++++++++++
+
+error[E0282]: type annotations needed
+  --> src/routes/debts.rs:88:9
+   |
+88 |     let debtor_exists = sqlx::query!(
+   |         ^^^^^^^^^^^^^
+...
+95 |     if debtor_exists.is_none() {
+   |        ------------- type must be known at this point
+   |
+help: consider giving `debtor_exists` an explicit type
+   |
+88 |     let debtor_exists: /* Type */ = sqlx::query!(
+   |                      ++++++++++++
+
+error[E0282]: type annotations needed
+   --> src/routes/debts.rs:145:16
+    |
+145 |       let debt = sqlx::query_as!(
+    |  ________________^
+146 | |         Debt,
+147 | |         r#"
+148 | |         SELECT
+...   |
+162 | |     .fetch_optional(&state.db)
+163 | |     .await?
+    | |___________^ cannot infer type
+
+error[E0282]: type annotations needed
+   --> src/routes/debts.rs:176:20
+    |
+176 |       let existing = sqlx::query!("SELECT id FROM debts WHERE id = $1", id)
+    |  ____________________^
+177 | |         .fetch_optional(&state.db)
+178 | |         .await?
+    | |_______________^ cannot infer type
+
+error[E0282]: type annotations needed
+   --> src/routes/payments.rs:29:9
+    |
+ 29 |     let plans = if let Some(debtor_id) = query.debtor_id {
+    |         ^^^^^
+...
+104 |     tracing::info!("Listed {} payment plans", plans.len());
+    |                                               ----- type must be known at this point
+    |
+help: consider giving `plans` an explicit type
+    |
+ 29 |     let plans: /* Type */ = if let Some(debtor_id) = query.debtor_id {
+    |              ++++++++++++
+
+error[E0282]: type annotations needed
+   --> src/routes/payments.rs:116:16
+    |
+116 |       let debt = sqlx::query!(
+    |  ________________^
+117 | |         r#"
+118 | |         SELECT id, debtor_id, current_amount::float8 as "current_amount!"
+119 | |         FROM debts WHERE id = $1
+...   |
+123 | |     .fetch_optional(&state.db)
+124 | |     .await?
+    | |___________^ cannot infer type
+
+error[E0282]: type annotations needed
+   --> src/routes/payments.rs:176:16
+    |
+176 |       let plan = sqlx::query_as!(
+    |  ________________^
+177 | |         PaymentPlan,
+178 | |         r#"
+179 | |         SELECT
+...   |
+194 | |     .fetch_optional(&state.db)
+195 | |     .await?
+    | |___________^ cannot infer type
+
+error[E0282]: type annotations needed
+   --> src/routes/payments.rs:208:20
+    |
+208 |       let existing = sqlx::query!("SELECT id, debt_id FROM payment_plans WHERE id = $1", id)
+    |  ____________________^
+209 | |         .fetch_optional(&state.db)
+210 | |         .await?
+    | |_______________^ cannot infer type
+
+error[E0282]: type annotations needed
+  --> src/routes/communications.rs:39:9
+   |
+39 |     let communications = sqlx::query_as!(
+   |         ^^^^^^^^^^^^^^
+...
+60 |     tracing::info!("Listed {} communications", communications.len());
+   |                                                -------------- type must be known at this point
+   |
+help: consider giving `communications` an explicit type
+   |
+39 |     let communications: /* Type */ = sqlx::query_as!(
+   |                       ++++++++++++
+
+error[E0282]: type annotations needed
+  --> src/routes/communications.rs:74:9
+   |
+74 |     let communications = sqlx::query_as!(
+   |         ^^^^^^^^^^^^^^
+...
+97 |     tracing::info!("Listed {} communications for debtor {}", communications.len(), debtor_id);
+   |                                                              -------------- type must be known at this point
+   |
+help: consider giving `communications` an explicit type
+   |
+74 |     let communications: /* Type */ = sqlx::query_as!(
+   |                       ++++++++++++
+
+error[E0282]: type annotations needed
+   --> src/routes/communications.rs:106:25
+    |
+106 |       let communication = sqlx::query_as!(
+    |  _________________________^
+107 | |         Communication,
+108 | |         r#"
+109 | |         SELECT
+...   |
+122 | |     .fetch_optional(&state.db)
+123 | |     .await?
+    | |___________^ cannot infer type
+
+error[E0282]: type annotations needed
+   --> src/routes/communications.rs:137:9
+    |
+137 |     let debtor_exists = sqlx::query!("SELECT id FROM debtors WHERE id = $1", req.debtor_id)
+    |         ^^^^^^^^^^^^^
+...
+141 |     if debtor_exists.is_none() {
+    |        ------------- type must be known at this point
+    |
+help: consider giving `debtor_exists` an explicit type
+    |
+137 |     let debtor_exists: /* Type */ = sqlx::query!("SELECT id FROM debtors WHERE id = $1", req.debtor_id)
+    |                      ++++++++++++
+
+error[E0282]: type annotations needed
+   --> src/routes/clients.rs:90:18
+    |
+ 90 |       let client = sqlx::query_as!(
+    |  __________________^
+ 91 | |         Client,
+ 92 | |         r#"
+ 93 | |         SELECT
+...   |
+109 | |     .fetch_optional(&state.db)
+110 | |     .await?
+    | |___________^ cannot infer type
+
+error[E0282]: type annotations needed
+   --> src/routes/clients.rs:193:20
+    |
+193 |       let existing = sqlx::query!("SELECT id FROM clients WHERE id = $1", id)
+    |  ____________________^
+194 | |         .fetch_optional(&state.db)
+195 | |         .await?
+    | |_______________^ cannot infer type
+
+warning: unused variable: `state`
+  --> src/routes/negotiations.rs:11:11
+   |
+11 |     State(state): State<AppState>,
+   |           ^^^^^ help: if this is intentional, prefix it with an underscore: `_state`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `state`
+  --> src/routes/negotiations.rs:21:11
+   |
+21 |     State(state): State<AppState>,
+   |           ^^^^^ help: if this is intentional, prefix it with an underscore: `_state`
+
+warning: unused variable: `state`
+  --> src/routes/negotiations.rs:29:11
+   |
+29 |     State(state): State<AppState>,
+   |           ^^^^^ help: if this is intentional, prefix it with an underscore: `_state`
+
+warning: unused variable: `id`
+  --> src/routes/negotiations.rs:30:10
+   |
+30 |     Path(id): Path<String>,
+   |          ^^ help: if this is intentional, prefix it with an underscore: `_id`
+
+warning: unused variable: `req`
+  --> src/routes/negotiations.rs:31:10
+   |
+31 |     Json(req): Json<CreateReplyRequest>,
+   |          ^^^ help: if this is intentional, prefix it with an underscore: `_req`
+
+warning: unused variable: `state`
+  --> src/routes/negotiations.rs:38:11
+   |
+38 |     State(state): State<AppState>,
+   |           ^^^^^ help: if this is intentional, prefix it with an underscore: `_state`
+
+warning: unused variable: `id`
+  --> src/routes/negotiations.rs:39:10
+   |
+39 |     Path(id): Path<String>,
+   |          ^^ help: if this is intentional, prefix it with an underscore: `_id`
+
+warning: unused variable: `state`
+  --> src/routes/allocations.rs:10:11
+   |
+10 |     State(state): State<AppState>,
+   |           ^^^^^ help: if this is intentional, prefix it with an underscore: `_state`
+
+warning: unused variable: `state`
+  --> src/routes/allocations.rs:17:11
+   |
+17 |     State(state): State<AppState>,
+   |           ^^^^^ help: if this is intentional, prefix it with an underscore: `_state`
+
+warning: unused variable: `id`
+  --> src/routes/allocations.rs:18:10
+   |
+18 |     Path(id): Path<String>,
+   |          ^^ help: if this is intentional, prefix it with an underscore: `_id`
+
+warning: unused variable: `state`
+  --> src/routes/allocations.rs:25:11
+   |
+25 |     State(state): State<AppState>,
+   |           ^^^^^ help: if this is intentional, prefix it with an underscore: `_state`
+
+For more information about this error, try `rustc --explain E0282`.
+warning: `inkasso_backend` (bin "inkasso_backend") generated 24 warnings
+error: could not compile `inkasso_backend` (bin "inkasso_backend") due to 58 previous errors; 24 warnings emitted
