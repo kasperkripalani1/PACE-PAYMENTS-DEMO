@@ -5,3 +5,7 @@
 ## 2025-05-23 - Optimizing Client-Side Joins
 **Learning:** When performing client-side joins (like mapping Debts to Debtors), avoid recalculating the lookup map when the parent list changes (e.g., search/filter). Split the `useMemo` into two: one for building the lookup map (dependent on the child data) and one for the join (dependent on parent list and lookup map).
 **Action:** Review other pages with similar `useMemo` patterns (e.g., `Clients.tsx`) and split the memoization to avoid redundant expensive computations.
+
+## 2025-05-24 - Search Debouncing and Memoization in Clients
+**Learning:** `Clients.tsx` was performing API calls on every keystroke and recalculating statistics on every render.
+**Action:** When implementing search, always use `useDebounce` for the query and `useMemo` for derived statistics to prevent performance degradation, especially when using `useQuery`.
