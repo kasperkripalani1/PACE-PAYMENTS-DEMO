@@ -208,7 +208,10 @@ export function Dashboard() {
                                     Collections over last 30 days
                                 </p>
                             </div>
-                            <select className="text-sm bg-muted border-0 rounded-lg px-3 py-1.5 text-muted-foreground">
+                            <select
+                                className="text-sm bg-muted border-0 rounded-lg px-3 py-1.5 text-muted-foreground"
+                                aria-label="Select time range"
+                            >
                                 <option>Last 30 Days</option>
                                 <option>Last 90 Days</option>
                                 <option>This Year</option>
@@ -313,7 +316,7 @@ export function Dashboard() {
                                     onClick={() => navigate('/dunning')}
                                 >
                                     <div className="p-2 rounded-lg bg-primary/10">
-                                        <Play className="w-5 h-5 text-primary" />
+                                        <Play className="w-5 h-5 text-primary" aria-hidden="true" />
                                     </div>
                                     <div>
                                         <p className="font-medium text-foreground">Send Bulk Dunning</p>
@@ -327,7 +330,7 @@ export function Dashboard() {
                                     onClick={handleExportMonthlyReport}
                                 >
                                     <div className="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-900/30">
-                                        <Download className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                                        <Download className="w-5 h-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                                     </div>
                                     <div>
                                         <p className="font-medium text-foreground">Export Monthly Report</p>
