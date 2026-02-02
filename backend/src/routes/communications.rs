@@ -1,11 +1,13 @@
+use crate::models::{
+    Communication, CommunicationChannel, CommunicationDirection, CommunicationStatus,
+};
+use crate::{AppError, AppState, Result};
 use axum::{
     extract::{Path, Query, State},
     Json,
 };
 use serde::Deserialize;
 use uuid::Uuid;
-use crate::{AppState, Result, AppError};
-use crate::models::{Communication, CommunicationChannel, CommunicationDirection, CommunicationStatus};
 
 #[derive(Debug, Deserialize)]
 pub struct ListCommunicationsQuery {
@@ -35,7 +37,7 @@ pub async fn list_communications(
     let page = query.page.unwrap_or(1);
     let per_page = query.per_page.unwrap_or(50).min(100);
     let offset = (page - 1) * per_page;
-    
+
     let communications = sqlx::query_as!(
         Communication,
         r#"
@@ -56,7 +58,7 @@ pub async fn list_communications(
     )
     .fetch_all(&state.db)
     .await?;
-    
+
     tracing::info!("Listed {} communications", communications.len());
     Ok(Json(communications))
 }
@@ -70,7 +72,7 @@ pub async fn get_debtor_communications(
     let page = query.page.unwrap_or(1);
     let per_page = query.per_page.unwrap_or(50).min(100);
     let offset = (page - 1) * per_page;
-    
+
     let communications = sqlx::query_as!(
         Communication,
         r#"
@@ -93,8 +95,12 @@ pub async fn get_debtor_communications(
     )
     .fetch_all(&state.db)
     .await?;
-    
-    tracing::info!("Listed {} communications for debtor {}", communications.len(), debtor_id);
+
+    tracing::info!(
+        "Listed {} communications for debtor {}",
+        communications.len(),
+        debtor_id
+    );
     Ok(Json(communications))
 }
 
@@ -122,7 +128,7 @@ pub async fn get_communication(
     .fetch_optional(&state.db)
     .await?
     .ok_or_else(|| AppError::NotFound(format!("Communication {} not found", id)))?;
-    
+
     Ok(Json(communication))
 }
 
@@ -132,19 +138,22 @@ pub async fn create_communication(
     Json(req): Json<CreateCommunicationRequest>,
 ) -> Result<Json<Communication>> {
     tracing::info!("Creating communication for debtor: {}", req.debtor_id);
-    
+
     // Verify debtor exists
     let debtor_exists = sqlx::query!("SELECT id FROM debtors WHERE id = $1", req.debtor_id)
         .fetch_optional(&state.db)
         .await?;
-    
+
     if debtor_exists.is_none() {
-        return Err(AppError::NotFound(format!("Debtor {} not found", req.debtor_id)));
+        return Err(AppError::NotFound(format!(
+            "Debtor {} not found",
+            req.debtor_id
+        )));
     }
-    
+
     let direction = req.direction.unwrap_or(CommunicationDirection::Outbound);
     let ai_generated = req.ai_generated.unwrap_or(false);
-    
+
     let communication = sqlx::query_as!(
         Communication,
         r#"
@@ -173,7 +182,7 @@ pub async fn create_communication(
     )
     .fetch_one(&state.db)
     .await?;
-    
+
     tracing::info!("Created communication: {}", communication.id);
     Ok(Json(communication))
 }

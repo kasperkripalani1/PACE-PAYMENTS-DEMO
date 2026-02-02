@@ -1,8 +1,6 @@
-use uuid::Uuid;
-use crate::models::{
-    Communication, CommunicationChannel, CommunicationStatus, SendMessageRequest,
-};
+use crate::models::{Communication, CommunicationChannel, CommunicationStatus, SendMessageRequest};
 use crate::Result;
+use uuid::Uuid;
 
 /// Service for sending communications (email, SMS, etc.)
 pub struct CommunicationService {
@@ -15,23 +13,14 @@ impl CommunicationService {
     }
 
     /// Send an email
-    pub async fn send_email(
-        &self,
-        _to: &str,
-        _subject: &str,
-        _body: &str,
-    ) -> Result<String> {
+    pub async fn send_email(&self, _to: &str, _subject: &str, _body: &str) -> Result<String> {
         // TODO: Implement with email provider (SendGrid, AWS SES, etc.)
         tracing::info!("Would send email to: {}", _to);
         Ok(Uuid::new_v4().to_string())
     }
 
     /// Send an SMS
-    pub async fn send_sms(
-        &self,
-        _to: &str,
-        _body: &str,
-    ) -> Result<String> {
+    pub async fn send_sms(&self, _to: &str, _body: &str) -> Result<String> {
         // TODO: Implement with SMS provider (Twilio, etc.)
         tracing::info!("Would send SMS to: {}", _to);
         Ok(Uuid::new_v4().to_string())
@@ -45,11 +34,14 @@ impl CommunicationService {
     ) -> Result<Communication> {
         let external_ref = match request.channel {
             CommunicationChannel::Email => {
-                self.send_email("", request.subject.as_deref().unwrap_or(""), &request.content).await?
+                self.send_email(
+                    "",
+                    request.subject.as_deref().unwrap_or(""),
+                    &request.content,
+                )
+                .await?
             }
-            CommunicationChannel::SMS => {
-                self.send_sms("", &request.content).await?
-            }
+            CommunicationChannel::SMS => self.send_sms("", &request.content).await?,
             _ => {
                 tracing::warn!("Unsupported channel: {:?}", request.channel);
                 Uuid::new_v4().to_string()

@@ -20,33 +20,33 @@ pub struct Client {
     pub display_name: Option<String>,
     pub registration_number: Option<String>,
     pub tax_id: Option<String>,
-    
+
     pub contact_person: Option<String>,
     pub email: String,
     pub phone: Option<String>,
     pub website: Option<String>,
-    
+
     pub street: Option<String>,
     pub postal_code: Option<String>,
     pub city: Option<String>,
     pub country: String,
-    
+
     // Branding
     pub logo_url: Option<String>,
     pub primary_color: Option<String>,
     pub secondary_color: Option<String>,
     pub email_footer: Option<String>,
     pub letter_header: Option<String>,
-    
+
     // Portal
     pub portal_enabled: bool,
     pub portal_user_id: Option<Uuid>,
-    
+
     // Status
     pub status: String,
     pub onboarding_completed: bool,
     pub onboarded_at: Option<DateTime<Utc>>,
-    
+
     pub notes: Option<String>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,

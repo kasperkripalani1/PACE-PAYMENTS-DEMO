@@ -1,6 +1,6 @@
-use uuid::Uuid;
-use crate::models::{Debtor, CreateDebtorRequest, UpdateDebtorRequest};
+use crate::models::{CreateDebtorRequest, Debtor, UpdateDebtorRequest};
 use crate::Result;
+use uuid::Uuid;
 
 /// Service for debtor-related operations
 pub struct DebtorService {

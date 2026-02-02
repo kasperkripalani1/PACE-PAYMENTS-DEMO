@@ -1,8 +1,8 @@
-use uuid::Uuid;
-use chrono::{Utc, Duration};
-use crate::models::{DunningRun, DunningLevel, DunningHistory};
+use crate::models::{DunningHistory, DunningLevel, DunningRun};
 use crate::Result;
+use chrono::{Duration, Utc};
 use tracing::info;
+use uuid::Uuid;
 
 pub struct DunningService;
 
@@ -10,7 +10,7 @@ impl DunningService {
     /// Get all dunning runs (Mock)
     pub async fn get_dunning_runs() -> Result<Vec<DunningRun>> {
         info!("Fetching dunning runs");
-        
+
         // Mock data
         let runs = vec![
             DunningRun {
@@ -56,26 +56,33 @@ impl DunningService {
                 error_log: None,
                 run_by: None,
                 created_at: Utc::now() - Duration::days(5),
-            }
+            },
         ];
-        
+
         Ok(runs)
     }
 
     /// Trigger a dunning run
     pub async fn trigger_dunning_run(
-        client_id: Option<Uuid>, 
+        client_id: Option<Uuid>,
         level: Option<i32>,
-        preview: bool
+        preview: bool,
     ) -> Result<DunningRun> {
-        info!("Triggering dunning run: client={:?}, level={:?}, preview={}", client_id, level, preview);
-        
+        info!(
+            "Triggering dunning run: client={:?}, level={:?}, preview={}",
+            client_id, level, preview
+        );
+
         // Mock response
         Ok(DunningRun {
             id: Uuid::new_v4(),
             client_id,
             dunning_level: level,
-            run_type: if preview { "preview".to_string() } else { "manual".to_string() },
+            run_type: if preview {
+                "preview".to_string()
+            } else {
+                "manual".to_string()
+            },
             total_cases: 25,
             processed_cases: 0,
             sent_emails: 0,
@@ -86,7 +93,11 @@ impl DunningService {
             errors: 0,
             total_principal: Some(8500.0),
             total_with_fees: Some(9200.0),
-            status: if preview { "completed".to_string() } else { "running".to_string() },
+            status: if preview {
+                "completed".to_string()
+            } else {
+                "running".to_string()
+            },
             started_at: Some(Utc::now()),
             completed_at: if preview { Some(Utc::now()) } else { None },
             error_log: None,
@@ -96,8 +107,15 @@ impl DunningService {
     }
 
     /// Pause dunning for a specific debt
-    pub async fn pause_dunning(debt_id: Uuid, reason: String, until: Option<chrono::NaiveDate>) -> Result<()> {
-        info!("Pausing dunning for debt {}: reason='{}', until={:?}", debt_id, reason, until);
+    pub async fn pause_dunning(
+        debt_id: Uuid,
+        reason: String,
+        until: Option<chrono::NaiveDate>,
+    ) -> Result<()> {
+        info!(
+            "Pausing dunning for debt {}: reason='{}', until={:?}",
+            debt_id, reason, until
+        );
         // In real impl: Update debt table
         Ok(())
     }

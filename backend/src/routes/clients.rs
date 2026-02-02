@@ -1,11 +1,11 @@
+use crate::models::{Client, ClientWithStats, CreateClientRequest};
+use crate::{AppError, AppState, Result};
 use axum::{
     extract::{Path, Query, State},
     Json,
 };
 use serde::Deserialize;
 use uuid::Uuid;
-use crate::{AppState, Result, AppError};
-use crate::models::{Client, CreateClientRequest, ClientWithStats};
 
 #[derive(Debug, Deserialize)]
 pub struct ListClientsQuery {
@@ -23,7 +23,7 @@ pub async fn list_clients(
     let page = query.page.unwrap_or(1);
     let per_page = query.per_page.unwrap_or(20).min(100);
     let offset = (page - 1) * per_page;
-    
+
     let clients = sqlx::query_as!(
         Client,
         r#"
@@ -49,7 +49,7 @@ pub async fn list_clients(
     )
     .fetch_all(&state.db)
     .await?;
-    
+
     // Get stats for each client
     let mut clients_with_stats = Vec::new();
     for client in clients {
@@ -68,7 +68,7 @@ pub async fn list_clients(
         )
         .fetch_one(&state.db)
         .await?;
-        
+
         clients_with_stats.push(ClientWithStats {
             client,
             active_cases: stats.active_cases,
@@ -77,7 +77,7 @@ pub async fn list_clients(
             sla_compliance_rate: 95.0, // TODO: Calculate from sla_tracking table
         });
     }
-    
+
     tracing::info!("Listed {} clients", clients_with_stats.len());
     Ok(Json(clients_with_stats))
 }
@@ -109,7 +109,7 @@ pub async fn get_client(
     .fetch_optional(&state.db)
     .await?
     .ok_or_else(|| AppError::NotFound(format!("Client {} not found", id)))?;
-    
+
     let stats = sqlx::query!(
         r#"
         SELECT 
@@ -125,7 +125,7 @@ pub async fn get_client(
     )
     .fetch_one(&state.db)
     .await?;
-    
+
     Ok(Json(ClientWithStats {
         client,
         active_cases: stats.active_cases,
@@ -141,7 +141,7 @@ pub async fn create_client(
     Json(req): Json<CreateClientRequest>,
 ) -> Result<Json<Client>> {
     tracing::info!("Creating client: {}", req.company_name);
-    
+
     let client = sqlx::query_as!(
         Client,
         r#"
@@ -178,7 +178,7 @@ pub async fn create_client(
     )
     .fetch_one(&state.db)
     .await?;
-    
+
     tracing::info!("Created client: {}", client.id);
     Ok(Json(client))
 }
@@ -194,7 +194,7 @@ pub async fn update_client(
         .fetch_optional(&state.db)
         .await?
         .ok_or_else(|| AppError::NotFound(format!("Client {} not found", id)))?;
-    
+
     let client = sqlx::query_as!(
         Client,
         r#"
@@ -240,7 +240,7 @@ pub async fn update_client(
     )
     .fetch_one(&state.db)
     .await?;
-    
+
     tracing::info!("Updated client: {}", id);
     Ok(Json(client))
 }
