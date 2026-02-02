@@ -11,22 +11,22 @@ pub type Result<T> = std::result::Result<T, AppError>;
 pub enum AppError {
     #[error("Authentication required")]
     Unauthorized,
-    
+
     #[error("Access denied")]
     Forbidden,
-    
+
     #[error("Resource not found: {0}")]
     NotFound(String),
-    
+
     #[error("Validation error: {0}")]
     Validation(String),
-    
+
     #[error("Database error: {0}")]
     Database(#[from] sqlx::Error),
-    
+
     #[error("Internal server error: {0}")]
     Internal(String),
-    
+
     #[error("AI service error: {0}")]
     AIService(String),
 }
@@ -40,11 +40,17 @@ impl IntoResponse for AppError {
             AppError::Validation(msg) => (StatusCode::BAD_REQUEST, msg.clone()),
             AppError::Database(e) => {
                 tracing::error!("Database error: {:?}", e);
-                (StatusCode::INTERNAL_SERVER_ERROR, "Database error".to_string())
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "Database error".to_string(),
+                )
             }
             AppError::Internal(msg) => {
                 tracing::error!("Internal error: {}", msg);
-                (StatusCode::INTERNAL_SERVER_ERROR, "Internal server error".to_string())
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "Internal server error".to_string(),
+                )
             }
             AppError::AIService(msg) => (StatusCode::SERVICE_UNAVAILABLE, msg.clone()),
         };

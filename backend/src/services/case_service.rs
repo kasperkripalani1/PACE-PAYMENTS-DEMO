@@ -1,9 +1,8 @@
 use crate::error::AppError;
 use crate::models::{
-    CaseNote, CaseNoteWithAuthor, CreateNoteRequest,
-    CaseDocument, CaseDocumentWithUploader,
-    CaseActivity, CaseActivityWithUser, TimelineEntry,
-    BulkImport, CsvImportRow, ImportResultResponse, ImportError,
+    BulkImport, CaseActivity, CaseActivityWithUser, CaseDocument, CaseDocumentWithUploader,
+    CaseNote, CaseNoteWithAuthor, CreateNoteRequest, CsvImportRow, ImportError,
+    ImportResultResponse, TimelineEntry,
 };
 use chrono::Utc;
 use sqlx::PgPool;
@@ -21,7 +20,7 @@ impl CaseService {
         has_payment_history: bool,
     ) -> i32 {
         let mut score = 50i32;
-        
+
         // Amount factor (up to +20 points for high amounts)
         if amount > 10000.0 {
             score += 20;
@@ -32,7 +31,7 @@ impl CaseService {
         } else if amount > 500.0 {
             score += 5;
         }
-        
+
         // Days overdue factor (up to +25 points)
         if days_overdue > 180 {
             score += 25;
@@ -45,17 +44,17 @@ impl CaseService {
         } else if days_overdue > 0 {
             score += 5;
         }
-        
+
         // Debtor risk factor (up to +15 points)
         if let Some(risk) = debtor_risk_score {
             score += (risk as f64 * 0.15) as i32;
         }
-        
+
         // Payment history (reduce priority if they've paid before)
         if has_payment_history {
             score -= 10;
         }
-        
+
         score.clamp(0, 100)
     }
 
@@ -127,10 +126,7 @@ impl CaseService {
 
     /// Unarchive a case
     /// TODO: Implement when database is available
-    pub async fn unarchive_case(
-        _pool: &PgPool,
-        _debt_id: Uuid,
-    ) -> Result<(), AppError> {
+    pub async fn unarchive_case(_pool: &PgPool, _debt_id: Uuid) -> Result<(), AppError> {
         // Stub implementation
         Ok(())
     }

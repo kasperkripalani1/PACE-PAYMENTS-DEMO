@@ -1,9 +1,9 @@
+use crate::{AppError, AppState, Result};
 use axum::{
-    extract::{Path, State, Json},
+    extract::{Json, Path, State},
     routing::{get, post},
     Router,
 };
-use crate::{AppState, Result, AppError};
 
 /// List unallocated payments
 pub async fn list_unallocated(
@@ -21,9 +21,7 @@ pub async fn allocate_payment(
 }
 
 /// Auto-allocate all possible payments
-pub async fn auto_allocate(
-    State(state): State<AppState>,
-) -> Result<Json<serde_json::Value>> {
+pub async fn auto_allocate(State(state): State<AppState>) -> Result<Json<serde_json::Value>> {
     Ok(Json(serde_json::json!({ "allocated": 0, "remaining": 0 })))
 }
 

@@ -1,10 +1,10 @@
+use crate::models::{CreateReplyRequest, NegotiationMessage, NegotiationThread, User};
+use crate::{AppError, AppState, Result};
 use axum::{
-    extract::{Path, State, Json},
+    extract::{Json, Path, State},
     routing::{get, post},
     Router,
 };
-use crate::{AppState, Result, AppError};
-use crate::models::{User, NegotiationThread, NegotiationMessage, CreateReplyRequest};
 
 /// List negotiation threads for the inbox
 pub async fn list_negotiations(
@@ -39,7 +39,9 @@ pub async fn get_suggested_draft(
     Path(id): Path<String>,
 ) -> Result<Json<String>> {
     // This would call the AI service
-    Ok(Json("Dear Customer, we understand your situation...".to_string()))
+    Ok(Json(
+        "Dear Customer, we understand your situation...".to_string(),
+    ))
 }
 
 pub fn routes() -> Router<AppState> {

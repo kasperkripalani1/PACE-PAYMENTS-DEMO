@@ -50,7 +50,7 @@ impl AuditLogger {
             user_id = ?entry.user_id,
             "Audit log"
         );
-        
+
         // TODO: Persist to database
     }
 

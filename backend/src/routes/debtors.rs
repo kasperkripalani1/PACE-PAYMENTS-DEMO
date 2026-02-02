@@ -1,11 +1,12 @@
+use crate::middleware::validation::ValidatedJson;
+use crate::models::{ContactMethod, CreateDebtorRequest, Debtor, UpdateDebtorRequest};
+use crate::{AppError, AppState, Result};
 use axum::{
     extract::{Path, Query, State},
     Json,
 };
 use serde::Deserialize;
 use uuid::Uuid;
-use crate::{AppState, Result, AppError};
-use crate::models::{Debtor, CreateDebtorRequest, UpdateDebtorRequest, ContactMethod};
 
 #[derive(Debug, Deserialize)]
 pub struct ListQuery {
@@ -22,7 +23,7 @@ pub async fn list_debtors(
     let page = query.page.unwrap_or(1);
     let per_page = query.per_page.unwrap_or(20).min(100);
     let offset = (page - 1) * per_page;
-    
+
     let debtors = if let Some(search) = query.search {
         let search_pattern = format!("%{}%", search.to_lowercase());
         sqlx::query_as!(
@@ -65,7 +66,7 @@ pub async fn list_debtors(
         .fetch_all(&state.db)
         .await?
     };
-    
+
     tracing::info!("Listed {} debtors (page {})", debtors.len(), page);
     Ok(Json(debtors))
 }
@@ -73,12 +74,12 @@ pub async fn list_debtors(
 /// Create a new debtor
 pub async fn create_debtor(
     State(state): State<AppState>,
-    Json(req): Json<CreateDebtorRequest>,
+    ValidatedJson(req): ValidatedJson<CreateDebtorRequest>,
 ) -> Result<Json<Debtor>> {
     tracing::info!("Creating debtor: {} {}", req.first_name, req.last_name);
-    
+
     let preferred_contact = req.preferred_contact.unwrap_or_default();
-    
+
     let debtor = sqlx::query_as!(
         Debtor,
         r#"
@@ -108,7 +109,7 @@ pub async fn create_debtor(
     )
     .fetch_one(&state.db)
     .await?;
-    
+
     tracing::info!("Created debtor: {}", debtor.id);
     Ok(Json(debtor))
 }
@@ -134,7 +135,7 @@ pub async fn get_debtor(
     .fetch_optional(&state.db)
     .await?
     .ok_or_else(|| AppError::NotFound(format!("Debtor {} not found", id)))?;
-    
+
     Ok(Json(debtor))
 }
 
@@ -142,14 +143,14 @@ pub async fn get_debtor(
 pub async fn update_debtor(
     State(state): State<AppState>,
     Path(id): Path<Uuid>,
-    Json(req): Json<UpdateDebtorRequest>,
+    ValidatedJson(req): ValidatedJson<UpdateDebtorRequest>,
 ) -> Result<Json<Debtor>> {
     // First check if debtor exists
     let existing = sqlx::query!("SELECT id FROM debtors WHERE id = $1", id)
         .fetch_optional(&state.db)
         .await?
         .ok_or_else(|| AppError::NotFound(format!("Debtor {} not found", id)))?;
-    
+
     // Build update query dynamically
     let debtor = sqlx::query_as!(
         Debtor,
@@ -190,7 +191,7 @@ pub async fn update_debtor(
     )
     .fetch_one(&state.db)
     .await?;
-    
+
     tracing::info!("Updated debtor: {}", id);
     Ok(Json(debtor))
 }
@@ -206,11 +207,11 @@ pub async fn delete_debtor(
     )
     .execute(&state.db)
     .await?;
-    
+
     if result.rows_affected() == 0 {
         return Err(AppError::NotFound(format!("Debtor {} not found", id)));
     }
-    
+
     tracing::info!("Soft-deleted debtor: {}", id);
     Ok(Json(()))
 }
