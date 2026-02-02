@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
+import { useDebounce } from "@/hooks/use-debounce";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -97,13 +98,35 @@ const mockClients: ClientWithStats[] = [
     },
 ];
 
+const currencyFormatter = new Intl.NumberFormat('de-DE', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+});
+
+const getStatusBadge = (status: string) => {
+    const styles: Record<string, string> = {
+        active: "bg-success/10 text-success",
+        suspended: "bg-warning/10 text-warning",
+        terminated: "bg-destructive/10 text-destructive",
+    };
+    const labels: Record<string, string> = {
+        active: "Aktiv",
+        suspended: "Pausiert",
+        terminated: "Beendet",
+    };
+    return { className: styles[status] || "bg-muted text-muted-foreground", label: labels[status] || status };
+};
+
 export function Clients() {
     const navigate = useNavigate();
     const [suchbegriff, setSuchbegriff] = useState("");
+    const debouncedSearch = useDebounce(suchbegriff, 500);
 
     const { data: apiClients, isLoading, error: _error } = useQuery({
-        queryKey: ['clients', suchbegriff],
-        queryFn: () => api.listClients(1, 100, suchbegriff || undefined),
+        queryKey: ['clients', debouncedSearch],
+        queryFn: () => api.listClients(1, 100, debouncedSearch || undefined),
         staleTime: 30000,
         retry: 1,
     });
@@ -112,42 +135,23 @@ export function Clients() {
     const clients = apiClients && apiClients.length > 0 ? apiClients : mockClients;
 
     // Filter by search
-    const gefiltert = clients.filter(
+    const gefiltert = useMemo(() => clients.filter(
         (c) =>
-            c.company_name.toLowerCase().includes(suchbegriff.toLowerCase()) ||
-            (c.contact_person?.toLowerCase().includes(suchbegriff.toLowerCase()))
-    );
+            c.company_name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+            (c.contact_person?.toLowerCase().includes(debouncedSearch.toLowerCase()))
+    ), [clients, debouncedSearch]);
 
     // Calculate stats from clients
-    const totalClients = gefiltert.length;
-    const totalOutstanding = gefiltert.reduce((sum, c) => sum + c.total_outstanding, 0);
-    const totalActiveCases = gefiltert.reduce((sum, c) => sum + c.active_cases, 0);
-    const avgCompliance = gefiltert.length > 0
-        ? gefiltert.reduce((sum, c) => sum + c.sla_compliance_rate, 0) / gefiltert.length
-        : 100;
-
-    const formatCurrency = (amount: number) => {
-        return new Intl.NumberFormat('de-DE', {
-            style: 'currency',
-            currency: 'EUR',
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0,
-        }).format(amount);
-    };
-
-    const statusBadge = (status: string) => {
-        const styles: Record<string, string> = {
-            active: "bg-success/10 text-success",
-            suspended: "bg-warning/10 text-warning",
-            terminated: "bg-destructive/10 text-destructive",
-        };
-        const labels: Record<string, string> = {
-            active: "Aktiv",
-            suspended: "Pausiert",
-            terminated: "Beendet",
-        };
-        return { className: styles[status] || "bg-muted text-muted-foreground", label: labels[status] || status };
-    };
+    const { totalClients, totalOutstanding, totalActiveCases, avgCompliance, activeClientsCount } = useMemo(() => {
+        const totalClients = gefiltert.length;
+        const activeClientsCount = gefiltert.filter(c => c.status === 'active').length;
+        const totalOutstanding = gefiltert.reduce((sum, c) => sum + c.total_outstanding, 0);
+        const totalActiveCases = gefiltert.reduce((sum, c) => sum + c.active_cases, 0);
+        const avgCompliance = gefiltert.length > 0
+            ? gefiltert.reduce((sum, c) => sum + c.sla_compliance_rate, 0) / gefiltert.length
+            : 100;
+        return { totalClients, totalOutstanding, totalActiveCases, avgCompliance, activeClientsCount };
+    }, [gefiltert]);
 
     return (
         <div className="space-y-8">
@@ -172,7 +176,7 @@ export function Clients() {
                     </div>
                     <p className="text-3xl font-bold text-foreground">{totalClients}</p>
                     <p className="text-sm text-muted-foreground mt-2">
-                        {gefiltert.filter(c => c.status === 'active').length} aktiv
+                        {activeClientsCount} aktiv
                     </p>
                 </Card>
                 <Card className="p-6 bg-gradient-card border-border">
@@ -182,7 +186,7 @@ export function Clients() {
                         </div>
                         <h4 className="text-sm font-medium text-muted-foreground">Offene Forderungen</h4>
                     </div>
-                    <p className="text-3xl font-bold text-foreground">{formatCurrency(totalOutstanding)}</p>
+                    <p className="text-3xl font-bold text-foreground">{currencyFormatter.format(totalOutstanding)}</p>
                     <p className="text-sm text-muted-foreground mt-2">Über alle Mandanten</p>
                 </Card>
                 <Card className="p-6 bg-gradient-card border-border">
@@ -260,15 +264,15 @@ export function Clients() {
                                             {client.contact_person || '-'}
                                         </TableCell>
                                         <TableCell className="font-semibold">{client.active_cases}</TableCell>
-                                        <TableCell className="font-semibold">{formatCurrency(client.total_outstanding)}</TableCell>
+                                        <TableCell className="font-semibold">{currencyFormatter.format(client.total_outstanding)}</TableCell>
                                         <TableCell>
                                             <span className={client.sla_compliance_rate >= 95 ? 'text-success' : client.sla_compliance_rate >= 80 ? 'text-warning' : 'text-destructive'}>
                                                 {client.sla_compliance_rate.toFixed(0)}%
                                             </span>
                                         </TableCell>
                                         <TableCell>
-                                            <Badge className={statusBadge(client.status).className}>
-                                                {statusBadge(client.status).label}
+                                            <Badge className={getStatusBadge(client.status).className}>
+                                                {getStatusBadge(client.status).label}
                                             </Badge>
                                         </TableCell>
                                         <TableCell className="text-right">
