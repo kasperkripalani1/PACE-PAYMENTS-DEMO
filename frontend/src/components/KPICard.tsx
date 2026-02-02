@@ -94,7 +94,7 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
                                         trendDirection === "neutral" && "text-muted-foreground"
                                     )}
                                 >
-                                    <TrendIcon className="w-3.5 h-3.5" />
+                                    <TrendIcon className="w-3.5 h-3.5" aria-hidden="true" />
                                     {trend.value > 0 && "+"}
                                     {trend.value}%
                                 </span>
@@ -108,7 +108,7 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
                     </div>
                     {Icon && (
                         <div className={cn("p-3 rounded-xl", styles.iconBg)}>
-                            <Icon className={cn("w-6 h-6", styles.iconColor)} />
+                            <Icon className={cn("w-6 h-6", styles.iconColor)} aria-hidden="true" />
                         </div>
                     )}
                 </div>
