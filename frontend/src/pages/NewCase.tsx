@@ -92,9 +92,9 @@ export function NewCase() {
                     : 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200'
                     }`}>
                     {toast.type === 'success' ? (
-                        <CheckCircle className="w-5 h-5" />
+                        <CheckCircle className="w-5 h-5" aria-hidden="true" />
                     ) : (
-                        <XCircle className="w-5 h-5" />
+                        <XCircle className="w-5 h-5" aria-hidden="true" />
                     )}
                     <span className="font-medium">{toast.message}</span>
                 </div>
@@ -102,8 +102,8 @@ export function NewCase() {
 
             {/* Header */}
             <div className="flex items-center gap-4">
-                <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
-                    <ArrowLeft className="w-5 h-5" />
+                <Button variant="ghost" size="icon" onClick={() => navigate(-1)} aria-label="Back">
+                    <ArrowLeft className="w-5 h-5" aria-hidden="true" />
                 </Button>
                 <div>
                     <h1 className="text-3xl font-bold text-foreground">Create New Case</h1>
@@ -117,7 +117,7 @@ export function NewCase() {
                 {/* Debtor Information */}
                 <Card className="p-6 mb-6">
                     <div className="flex items-center gap-2 mb-6">
-                        <User className="w-5 h-5 text-primary" />
+                        <User className="w-5 h-5 text-primary" aria-hidden="true" />
                         <h2 className="text-lg font-semibold">Debtor Information</h2>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
@@ -144,7 +144,7 @@ export function NewCase() {
                         <div className="space-y-2">
                             <Label htmlFor="email">Email Address *</Label>
                             <div className="relative">
-                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
                                 <Input
                                     id="email"
                                     type="email"
@@ -159,7 +159,7 @@ export function NewCase() {
                         <div className="space-y-2">
                             <Label htmlFor="phone">Phone Number</Label>
                             <div className="relative">
-                                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
                                 <Input
                                     id="phone"
                                     type="tel"
@@ -176,7 +176,7 @@ export function NewCase() {
                 {/* Debt Information */}
                 <Card className="p-6 mb-6">
                     <div className="flex items-center gap-2 mb-6">
-                        <Euro className="w-5 h-5 text-primary" />
+                        <Euro className="w-5 h-5 text-primary" aria-hidden="true" />
                         <h2 className="text-lg font-semibold">Claim Details</h2>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
@@ -186,9 +186,9 @@ export function NewCase() {
                                 value={formData.creditor}
                                 onValueChange={(value) => handleChange("creditor", value)}
                             >
-                                <SelectTrigger>
+                                <SelectTrigger id="creditor">
                                     <div className="flex items-center gap-2">
-                                        <Building2 className="w-4 h-4 text-muted-foreground" />
+                                        <Building2 className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
                                         <SelectValue placeholder="Select creditor" />
                                     </div>
                                 </SelectTrigger>
@@ -204,7 +204,7 @@ export function NewCase() {
                         <div className="space-y-2">
                             <Label htmlFor="amount">Claim Amount (€) *</Label>
                             <div className="relative">
-                                <Euro className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                                <Euro className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
                                 <Input
                                     id="amount"
                                     type="number"
@@ -221,7 +221,7 @@ export function NewCase() {
                         <div className="space-y-2 col-span-2">
                             <Label htmlFor="invoiceRef">Invoice Reference</Label>
                             <div className="relative">
-                                <FileText className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                                <FileText className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
                                 <Input
                                     id="invoiceRef"
                                     placeholder="INV-2024-001"
