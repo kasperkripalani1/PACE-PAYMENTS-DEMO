@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
+import { useDebounce } from "@/hooks/use-debounce";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -100,10 +101,11 @@ const mockClients: ClientWithStats[] = [
 export function Clients() {
     const navigate = useNavigate();
     const [suchbegriff, setSuchbegriff] = useState("");
+    const debouncedSearch = useDebounce(suchbegriff, 500);
 
-    const { data: apiClients, isLoading, error: _error } = useQuery({
-        queryKey: ['clients', suchbegriff],
-        queryFn: () => api.listClients(1, 100, suchbegriff || undefined),
+    const { data: apiClients, isLoading } = useQuery({
+        queryKey: ['clients', debouncedSearch],
+        queryFn: () => api.listClients(1, 100, debouncedSearch || undefined),
         staleTime: 30000,
         retry: 1,
     });
@@ -112,19 +114,26 @@ export function Clients() {
     const clients = apiClients && apiClients.length > 0 ? apiClients : mockClients;
 
     // Filter by search
-    const gefiltert = clients.filter(
+    const gefiltert = useMemo(() => clients.filter(
         (c) =>
             c.company_name.toLowerCase().includes(suchbegriff.toLowerCase()) ||
             (c.contact_person?.toLowerCase().includes(suchbegriff.toLowerCase()))
-    );
+    ), [clients, suchbegriff]);
 
     // Calculate stats from clients
     const totalClients = gefiltert.length;
-    const totalOutstanding = gefiltert.reduce((sum, c) => sum + c.total_outstanding, 0);
-    const totalActiveCases = gefiltert.reduce((sum, c) => sum + c.active_cases, 0);
-    const avgCompliance = gefiltert.length > 0
-        ? gefiltert.reduce((sum, c) => sum + c.sla_compliance_rate, 0) / gefiltert.length
-        : 100;
+
+    const stats = useMemo(() => {
+        return {
+            totalOutstanding: gefiltert.reduce((sum, c) => sum + c.total_outstanding, 0),
+            totalActiveCases: gefiltert.reduce((sum, c) => sum + c.active_cases, 0),
+            avgCompliance: gefiltert.length > 0
+                ? gefiltert.reduce((sum, c) => sum + c.sla_compliance_rate, 0) / gefiltert.length
+                : 100
+        };
+    }, [gefiltert]);
+
+    const { totalOutstanding, totalActiveCases, avgCompliance } = stats;
 
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat('de-DE', {
