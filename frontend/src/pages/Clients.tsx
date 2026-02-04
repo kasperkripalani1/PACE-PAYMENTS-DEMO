@@ -13,7 +13,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { Search, Plus, Building2, TrendingUp, Users, Euro } from "lucide-react";
+import { Search, Plus, Building2, TrendingUp, Users, Euro, FileSearch } from "lucide-react";
 import { api } from "@/api/client";
 import type { ClientWithStats } from "@/types";
 
@@ -101,7 +101,7 @@ export function Clients() {
     const navigate = useNavigate();
     const [suchbegriff, setSuchbegriff] = useState("");
 
-    const { data: apiClients, isLoading, error: _error } = useQuery({
+    const { data: apiClients, isLoading } = useQuery({
         queryKey: ['clients', suchbegriff],
         queryFn: () => api.listClients(1, 100, suchbegriff || undefined),
         staleTime: 30000,
@@ -157,7 +157,7 @@ export function Clients() {
                     <p className="text-muted-foreground">Verwalten Sie Ihre Gläubiger und deren Forderungen</p>
                 </div>
                 <Button onClick={() => navigate('/clients/new')}>
-                    <Plus className="w-4 h-4 mr-2" />
+                    <Plus className="w-4 h-4 mr-2" aria-hidden="true" />
                     Neuer Mandant
                 </Button>
             </div>
@@ -166,7 +166,7 @@ export function Clients() {
                 <Card className="p-6 bg-gradient-card border-border">
                     <div className="flex items-center gap-3 mb-2">
                         <div className="p-2 rounded-lg bg-primary/10">
-                            <Building2 className="w-5 h-5 text-primary" />
+                            <Building2 className="w-5 h-5 text-primary" aria-hidden="true" />
                         </div>
                         <h4 className="text-sm font-medium text-muted-foreground">Gesamt Mandanten</h4>
                     </div>
@@ -178,7 +178,7 @@ export function Clients() {
                 <Card className="p-6 bg-gradient-card border-border">
                     <div className="flex items-center gap-3 mb-2">
                         <div className="p-2 rounded-lg bg-success/10">
-                            <Euro className="w-5 h-5 text-success" />
+                            <Euro className="w-5 h-5 text-success" aria-hidden="true" />
                         </div>
                         <h4 className="text-sm font-medium text-muted-foreground">Offene Forderungen</h4>
                     </div>
@@ -188,7 +188,7 @@ export function Clients() {
                 <Card className="p-6 bg-gradient-card border-border">
                     <div className="flex items-center gap-3 mb-2">
                         <div className="p-2 rounded-lg bg-primary/10">
-                            <Users className="w-5 h-5 text-primary" />
+                            <Users className="w-5 h-5 text-primary" aria-hidden="true" />
                         </div>
                         <h4 className="text-sm font-medium text-muted-foreground">Aktive Fälle</h4>
                     </div>
@@ -198,7 +198,7 @@ export function Clients() {
                 <Card className="p-6 bg-gradient-card border-border">
                     <div className="flex items-center gap-3 mb-2">
                         <div className="p-2 rounded-lg bg-success/10">
-                            <TrendingUp className="w-5 h-5 text-success" />
+                            <TrendingUp className="w-5 h-5 text-success" aria-hidden="true" />
                         </div>
                         <h4 className="text-sm font-medium text-muted-foreground">Ø SLA-Erfüllung</h4>
                     </div>
@@ -210,9 +210,10 @@ export function Clients() {
             <Card className="p-6">
                 <div className="flex gap-4 mb-6">
                     <div className="relative flex-1">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" aria-hidden="true" />
                         <Input
                             placeholder="Mandant suchen..."
+                            aria-label="Mandant suchen"
                             value={suchbegriff}
                             onChange={(e) => setSuchbegriff(e.target.value)}
                             className="pl-9"
@@ -223,6 +224,11 @@ export function Clients() {
                 {isLoading ? (
                     <div className="text-center py-12">
                         <p className="text-muted-foreground">Laden...</p>
+                    </div>
+                ) : gefiltert.length === 0 ? (
+                    <div className="text-center py-12">
+                        <FileSearch className="w-12 h-12 text-muted-foreground mx-auto mb-4" aria-hidden="true" />
+                        <p className="text-muted-foreground">Keine Mandanten gefunden</p>
                     </div>
                 ) : (
                     <div className="rounded-lg border border-border overflow-hidden">
@@ -248,7 +254,7 @@ export function Clients() {
                                         <TableCell>
                                             <div className="flex items-center gap-3">
                                                 <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                                                    <Building2 className="w-5 h-5 text-primary" />
+                                                    <Building2 className="w-5 h-5 text-primary" aria-hidden="true" />
                                                 </div>
                                                 <div>
                                                     <p className="font-medium">{client.company_name}</p>
