@@ -6,6 +6,7 @@ use serde::Deserialize;
 use uuid::Uuid;
 use crate::{AppState, Result, AppError};
 use crate::models::{Debtor, CreateDebtorRequest, UpdateDebtorRequest, ContactMethod};
+use crate::middleware::validation::ValidatedJson;
 
 #[derive(Debug, Deserialize)]
 pub struct ListQuery {
@@ -73,7 +74,7 @@ pub async fn list_debtors(
 /// Create a new debtor
 pub async fn create_debtor(
     State(state): State<AppState>,
-    Json(req): Json<CreateDebtorRequest>,
+    ValidatedJson(req): ValidatedJson<CreateDebtorRequest>,
 ) -> Result<Json<Debtor>> {
     tracing::info!("Creating debtor: {} {}", req.first_name, req.last_name);
     
@@ -142,7 +143,7 @@ pub async fn get_debtor(
 pub async fn update_debtor(
     State(state): State<AppState>,
     Path(id): Path<Uuid>,
-    Json(req): Json<UpdateDebtorRequest>,
+    ValidatedJson(req): ValidatedJson<UpdateDebtorRequest>,
 ) -> Result<Json<Debtor>> {
     // First check if debtor exists
     let existing = sqlx::query!("SELECT id FROM debtors WHERE id = $1", id)
