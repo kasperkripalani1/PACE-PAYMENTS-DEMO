@@ -64,13 +64,16 @@ pub struct CreateDebtRequest {
     pub assigned_agent_id: Option<Uuid>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Validate)]
 pub struct UpdateDebtRequest {
+    #[validate(range(min = 0.0, message = "Amount must be positive"))]
     pub current_amount: Option<f64>,
     pub status: Option<DebtStatus>,
     pub due_date: Option<NaiveDate>,
     pub description: Option<String>,
+    #[validate(range(min = 0.0, message = "Interest rate must be positive"))]
     pub interest_rate: Option<f64>,
+    #[validate(range(min = 0.0, message = "Fees must be positive"))]
     pub fees: Option<f64>,
     pub assigned_agent_id: Option<Uuid>,
 }

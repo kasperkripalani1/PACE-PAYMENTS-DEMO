@@ -7,3 +7,8 @@
 **Vulnerability:** The RateLimiter struct and logic existed in the codebase but were not applied to any routes, leaving authentication endpoints vulnerable to brute force attacks.
 **Learning:** Existence of security code (middleware, helpers) does not imply it is active. Always verify the wiring in the main application entry point.
 **Prevention:** Use integration tests that specifically test for the presence of security controls (e.g., verifying 429 Too Many Requests responses).
+
+## 2024-10-24 - Input Validation Enforcement
+**Vulnerability:** API endpoints were using raw `Json<T>` extraction, allowing invalid data (e.g., empty strings, negative numbers) to bypass validation rules defined in models.
+**Learning:** Even if models implement `Validate`, it is not automatically enforced by Axum's `Json` extractor. You must explicitly call `.validate()` or use a custom extractor like `ValidatedJson`.
+**Prevention:** Use a custom `ValidatedJson<T>` extractor that implements `FromRequest` and calls `validate()` automatically.

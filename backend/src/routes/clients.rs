@@ -5,6 +5,7 @@ use axum::{
 use serde::Deserialize;
 use uuid::Uuid;
 use crate::{AppState, Result, AppError};
+use crate::middleware::validation::ValidatedJson;
 use crate::models::{Client, CreateClientRequest, ClientWithStats};
 
 #[derive(Debug, Deserialize)]
@@ -138,7 +139,7 @@ pub async fn get_client(
 /// Create a new client
 pub async fn create_client(
     State(state): State<AppState>,
-    Json(req): Json<CreateClientRequest>,
+    ValidatedJson(req): ValidatedJson<CreateClientRequest>,
 ) -> Result<Json<Client>> {
     tracing::info!("Creating client: {}", req.company_name);
     
@@ -187,7 +188,7 @@ pub async fn create_client(
 pub async fn update_client(
     State(state): State<AppState>,
     Path(id): Path<Uuid>,
-    Json(req): Json<CreateClientRequest>,
+    ValidatedJson(req): ValidatedJson<CreateClientRequest>,
 ) -> Result<Json<Client>> {
     // Check if client exists
     let existing = sqlx::query!("SELECT id FROM clients WHERE id = $1", id)
