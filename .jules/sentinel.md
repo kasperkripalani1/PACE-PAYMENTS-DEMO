@@ -7,3 +7,8 @@
 **Vulnerability:** The RateLimiter struct and logic existed in the codebase but were not applied to any routes, leaving authentication endpoints vulnerable to brute force attacks.
 **Learning:** Existence of security code (middleware, helpers) does not imply it is active. Always verify the wiring in the main application entry point.
 **Prevention:** Use integration tests that specifically test for the presence of security controls (e.g., verifying 429 Too Many Requests responses).
+
+## 2026-01-27 - [Bypassed Input Validation]
+**Vulnerability:** Input validation attributes (e.g., `#[validate(email)]`) existed on request structs but were ignored because the standard `Json` extractor was used instead of a validation-aware extractor.
+**Learning:** Rust's type system and ecosystem libraries (like `validator`) are not magic; they require explicit invocation. Using standard types (`axum::Json`) bypasses custom validation logic attached to inner types.
+**Prevention:** Implement and enforce the use of a `ValidatedJson` extractor that runs `validate()` during deserialization. Enforce this via code review or lints if possible.
