@@ -68,13 +68,17 @@ const InternalNotesChat = React.forwardRef<HTMLDivElement, InternalNotesChatProp
                 {/* Header */}
                 <div className="p-4 border-b border-border">
                     <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                        <span className="text-muted-foreground">💬</span>
+                        <span className="text-muted-foreground" role="img" aria-hidden="true">💬</span>
                         {title}
                     </h3>
                 </div>
 
                 {/* Messages */}
-                <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-thin">
+                <div
+                    className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-thin"
+                    role="log"
+                    aria-label="Notes history"
+                >
                     {messages.map((message) => (
                         <div
                             key={message.id}
@@ -129,9 +133,9 @@ const InternalNotesChat = React.forwardRef<HTMLDivElement, InternalNotesChatProp
 
                     {messages.length === 0 && (
                         <div className="flex flex-col items-center justify-center h-32 text-center">
-                            <span className="text-3xl mb-2">💬</span>
+                            <span className="text-3xl mb-2" role="img" aria-label="Chat bubble">💬</span>
                             <p className="text-sm text-muted-foreground">
-                                End of message history
+                                No notes yet. Start the conversation!
                             </p>
                         </div>
                     )}
@@ -145,11 +149,13 @@ const InternalNotesChat = React.forwardRef<HTMLDivElement, InternalNotesChatProp
                             value={newMessage}
                             onChange={(e) => setNewMessage(e.target.value)}
                             placeholder="Type a note... @mention"
+                            aria-label="Type a new note"
                             className="flex-1 bg-muted/50 border-0 rounded-lg px-4 py-2.5 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                         />
                         <button
                             type="submit"
                             disabled={!newMessage.trim()}
+                            aria-label="Send note"
                             className="p-2.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             <Send className="w-4 h-4" />
