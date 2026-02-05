@@ -64,19 +64,22 @@ pub struct ClientWithStats {
 }
 
 /// Request to create a client
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Validate)]
 pub struct CreateClientRequest {
+    #[validate(length(min = 1, message = "Company name cannot be empty"))]
     pub company_name: String,
     pub display_name: Option<String>,
     pub registration_number: Option<String>,
     pub tax_id: Option<String>,
     pub contact_person: Option<String>,
+    #[validate(email(message = "Invalid email format"))]
     pub email: String,
     pub phone: Option<String>,
     pub website: Option<String>,
     pub street: Option<String>,
     pub postal_code: Option<String>,
     pub city: Option<String>,
+    #[validate(length(min = 2, max = 2, message = "Country code must be 2 characters"))]
     pub country: Option<String>,
 }
 

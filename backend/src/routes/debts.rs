@@ -6,6 +6,7 @@ use bigdecimal::BigDecimal;
 use serde::Deserialize;
 use uuid::Uuid;
 use crate::{AppState, Result, AppError};
+use crate::middleware::validation::ValidatedJson;
 use crate::models::{Debt, CreateDebtRequest, UpdateDebtRequest, DebtStatus};
 
 #[derive(Debug, Deserialize)]
@@ -80,7 +81,7 @@ pub async fn list_debts(
 /// Create a new debt record
 pub async fn create_debt(
     State(state): State<AppState>,
-    Json(req): Json<CreateDebtRequest>,
+    ValidatedJson(req): ValidatedJson<CreateDebtRequest>,
 ) -> Result<Json<Debt>> {
     tracing::info!("Creating debt for debtor: {}", req.debtor_id);
     
@@ -170,7 +171,7 @@ pub async fn get_debt(
 pub async fn update_debt(
     State(state): State<AppState>,
     Path(id): Path<Uuid>,
-    Json(req): Json<UpdateDebtRequest>,
+    ValidatedJson(req): ValidatedJson<UpdateDebtRequest>,
 ) -> Result<Json<Debt>> {
     // Check if debt exists
     let existing = sqlx::query!("SELECT id FROM debts WHERE id = $1", id)
