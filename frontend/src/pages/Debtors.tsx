@@ -20,7 +20,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { Search, Plus, Upload, AlertCircle, Clock, CheckCircle, FileSearch } from "lucide-react";
+import { Search, Plus, Upload, AlertCircle, Clock, CheckCircle, FileSearch, Loader2 } from "lucide-react";
 import { api } from "@/api/client";
 import { BulkImportDialog } from "@/components/BulkImportDialog";
 import { ErrorDisplay } from "@/components/ErrorDisplay";
@@ -154,11 +154,11 @@ export function Debtors() {
                 </div>
                 <div className="flex gap-2">
                     <Button variant="secondary" onClick={() => setShowImportDialog(true)}>
-                        <Upload className="w-4 h-4 mr-2" />
+                        <Upload className="w-4 h-4 mr-2" aria-hidden="true" />
                         CSV Import
                     </Button>
                     <Button onClick={() => navigate("/cases/new")}>
-                        <Plus className="w-4 h-4 mr-2" />
+                        <Plus className="w-4 h-4 mr-2" aria-hidden="true" />
                         Neuer Fall
                     </Button>
                 </div>
@@ -172,16 +172,17 @@ export function Debtors() {
             <Card className="p-6">
                 <div className="flex gap-4 mb-6">
                     <div className="relative flex-1">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" aria-hidden="true" />
                         <Input
                             placeholder="Schuldner suchen..."
+                            aria-label="Schuldner suchen"
                             value={suchbegriff}
                             onChange={(e) => setSuchbegriff(e.target.value)}
                             className="pl-9"
                         />
                     </div>
                     <Select value={statusFilter} onValueChange={setStatusFilter}>
-                        <SelectTrigger className="w-48">
+                        <SelectTrigger className="w-48" aria-label="Status filtern">
                             <SelectValue placeholder="Status filtern" />
                         </SelectTrigger>
                         <SelectContent>
@@ -203,13 +204,18 @@ export function Debtors() {
                         onRetry={() => refetchDebtors()}
                     />
                 ) : isLoading ? (
-                    <div className="text-center py-12">
-                        <p className="text-muted-foreground">Laden...</p>
+                    <div className="flex justify-center items-center py-12">
+                        <Loader2 className="h-8 w-8 animate-spin text-primary" aria-label="Lade Schuldner..." />
                     </div>
                 ) : gefiltert.length === 0 ? (
                     <div className="text-center py-12">
-                        <FileSearch className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                        <p className="text-muted-foreground">Keine Schuldner gefunden</p>
+                        <FileSearch className="w-12 h-12 text-muted-foreground mx-auto mb-4" aria-hidden="true" />
+                        <h3 className="text-lg font-medium text-foreground mb-1">Keine Schuldner gefunden</h3>
+                        <p className="text-muted-foreground">
+                            {suchbegriff
+                                ? `Keine Ergebnisse für "${suchbegriff}"`
+                                : "Erstellen Sie einen neuen Fall, um zu beginnen."}
+                        </p>
                     </div>
                 ) : (
                     <div className="rounded-lg border border-border overflow-hidden">
