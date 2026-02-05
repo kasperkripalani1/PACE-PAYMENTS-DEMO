@@ -5,3 +5,7 @@
 ## 2025-05-23 - Optimizing Client-Side Joins
 **Learning:** When performing client-side joins (like mapping Debts to Debtors), avoid recalculating the lookup map when the parent list changes (e.g., search/filter). Split the `useMemo` into two: one for building the lookup map (dependent on the child data) and one for the join (dependent on parent list and lookup map).
 **Action:** Review other pages with similar `useMemo` patterns (e.g., `Clients.tsx`) and split the memoization to avoid redundant expensive computations.
+
+## 2025-05-23 - Optimistic Search Filtering
+**Learning:** For lists that support both server-side search and client-side fallback (or optimistic filtering), debounce the server query but use the raw input for client-side filtering. This keeps the UI responsive while saving network bandwidth.
+**Action:** When implementing search, check if `useQuery` depends directly on the input state. If so, debounce the dependency for `useQuery` but keep the immediate state for any `useMemo` that filters locally available data.
