@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useMemo } from "react";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { Search, Plus, Building2, TrendingUp, Users, Euro } from "lucide-react";
+import { useDebounce } from "@/hooks/use-debounce";
 import { api } from "@/api/client";
 import type { ClientWithStats } from "@/types";
 
@@ -100,31 +101,36 @@ const mockClients: ClientWithStats[] = [
 export function Clients() {
     const navigate = useNavigate();
     const [suchbegriff, setSuchbegriff] = useState("");
+    const debouncedSearch = useDebounce(suchbegriff, 500);
 
-    const { data: apiClients, isLoading, error: _error } = useQuery({
-        queryKey: ['clients', suchbegriff],
-        queryFn: () => api.listClients(1, 100, suchbegriff || undefined),
+    const { data: apiClients, isLoading } = useQuery({
+        queryKey: ['clients', debouncedSearch],
+        queryFn: () => api.listClients(1, 100, debouncedSearch || undefined),
         staleTime: 30000,
         retry: 1,
+        placeholderData: keepPreviousData,
     });
 
     // Use API data if available, otherwise fall back to mock data
     const clients = apiClients && apiClients.length > 0 ? apiClients : mockClients;
 
     // Filter by search
-    const gefiltert = clients.filter(
+    const gefiltert = useMemo(() => clients.filter(
         (c) =>
             c.company_name.toLowerCase().includes(suchbegriff.toLowerCase()) ||
             (c.contact_person?.toLowerCase().includes(suchbegriff.toLowerCase()))
-    );
+    ), [clients, suchbegriff]);
 
     // Calculate stats from clients
-    const totalClients = gefiltert.length;
-    const totalOutstanding = gefiltert.reduce((sum, c) => sum + c.total_outstanding, 0);
-    const totalActiveCases = gefiltert.reduce((sum, c) => sum + c.active_cases, 0);
-    const avgCompliance = gefiltert.length > 0
-        ? gefiltert.reduce((sum, c) => sum + c.sla_compliance_rate, 0) / gefiltert.length
-        : 100;
+    const { totalClients, totalOutstanding, totalActiveCases, avgCompliance } = useMemo(() => {
+        const totalClients = gefiltert.length;
+        const totalOutstanding = gefiltert.reduce((sum, c) => sum + c.total_outstanding, 0);
+        const totalActiveCases = gefiltert.reduce((sum, c) => sum + c.active_cases, 0);
+        const avgCompliance = gefiltert.length > 0
+            ? gefiltert.reduce((sum, c) => sum + c.sla_compliance_rate, 0) / gefiltert.length
+            : 100;
+        return { totalClients, totalOutstanding, totalActiveCases, avgCompliance };
+    }, [gefiltert]);
 
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat('de-DE', {
